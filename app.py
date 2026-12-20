@@ -499,7 +499,7 @@ def tengeneza_admin():
 
 def tengeneza_admin_auto():
     con = get_db()
-    pw = generate_password_hash("123456")
+    pw = generate_password_hash("NenoLakoGumu2026!")
     try:
         if is_pg():
             cur = con.cursor()
