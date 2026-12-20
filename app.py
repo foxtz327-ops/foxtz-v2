@@ -1,0 +1,453 @@
+import os, sqlite3, uuid
+from functools import wraps
+from datetime import datetime
+from flask import Flask, render_template, request, redirect, url_for, session, flash, abort
+from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.utils import secure_filename
+import cloudinary, cloudinary.uploader
+
+app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY", "dev-secret")
+
+DATABASE = os.environ.get("DATABASE", "foxtz.db")
+UPLOAD_FOLDER = "static/uploads"
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
+ALLOWED_EXT = {"jpg", "jpeg", "png", "webp"}
+
+if os.environ.get("CLOUDINARY_URL"):
+    cloudinary.config()
+    CLOUDINARY_ENABLED = True
+else:
+    CLOUDINARY_ENABLED = False
+
+BEI_USAJILI = {
+    "mteja": 0,
+    "muuzaji": 15000,
+    "mfanyabiashara": 15000,
+    "dereva": 10000,
+}
+
+def get_db():
+    con = sqlite3.connect(DATABASE)
+    con.row_factory = sqlite3.Row
+    return con
+
+def init_db():
+    con = get_db()
+    con.executescript("""
+    CREATE TABLE IF NOT EXISTS watumiaji (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        jina TEXT NOT NULL,
+        email TEXT UNIQUE NOT NULL,
+        simu TEXT,
+        eneo TEXT,
+        neno_la_siri TEXT NOT NULL,
+        role TEXT DEFAULT 'mteja',
+        ameshalipa INTEGER DEFAULT 0,
+        kumbukumbu TEXT,
+        tarehe TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS bidhaa (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        jina TEXT NOT NULL,
+        maelezo TEXT,
+        bei REAL NOT NULL,
+        picha TEXT,
+        muuzaji_id INTEGER,
+        tarehe TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS oda (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        mteja_id INTEGER NOT NULL,
+        bidhaa_id INTEGER NOT NULL,
+        kiasi INTEGER DEFAULT 1,
+        eneo TEXT,
+        simu TEXT,
+        hali TEXT DEFAULT 'mpya',
+        muuzaji_id INTEGER,
+        dereva_id INTEGER,
+        tarehe TEXT NOT NULL
+    );
+    """)
+    con.commit(); con.close()
+
+init_db()
+
+def picha_url(path):
+    if not path:
+        return "https://via.placeholder.com/400x300?text=Hakuna+Picha"
+    if path.startswith("http"):
+        return path
+    path = path.lstrip("/")
+    if not path.startswith("static/"):
+        path = "static/" + path
+    return "/" + path
+
+def picha_ni_sahihi(fs, ext):
+    h = fs.read(16); fs.seek(0)
+    if ext in ("jpg", "jpeg"): return h.startswith(b"\xff\xd8\xff")
+    if ext == "png": return h.startswith(b"\x89PNG\r\n\x1a\n")
+    if ext == "webp": return len(h) >= 12 and h[:4] == b"RIFF" and h[8:12] == b"WEBP"
+    return False
+
+def hifadhi_picha(file):
+    if not file or not file.filename: return None
+    ext = file.filename.rsplit(".", 1)[-1].lower() if "." in file.filename else ""
+    if ext not in ALLOWED_EXT: raise ValueError("Aina ya faili haikubaliwi.")
+    if not picha_ni_sahihi(file.stream, ext): raise ValueError("Faili si picha halali.")
+    if CLOUDINARY_ENABLED:
+        r = cloudinary.uploader.upload(file.stream, folder="foxtz", resource_type="image")
+        return r["secure_url"]
+    fn = secure_filename(uuid.uuid4().hex + "." + ext)
+    file.save(os.path.join(app.config["UPLOAD_FOLDER"], fn))
+    return "static/uploads/" + fn
+
+def login_required(f):
+    @wraps(f)
+    def w(*a, **k):
+        if not session.get("user_id"):
+            flash("Ingia kwanza.", "warning")
+            return redirect(url_for("login"))
+        return f(*a, **k)
+    return w
+
+def admin_required(f):
+    @wraps(f)
+    def w(*a, **k):
+        if session.get("role") != "admin": abort(403)
+        return f(*a, **k)
+    return w
+
+def muuzaji_required(f):
+    @wraps(f)
+    def w(*a, **k):
+        if session.get("role") not in ("muuzaji", "mfanyabiashara", "admin"): abort(403)
+        if session.get("role") in ("muuzaji", "mfanyabiashara") and not session.get("ameshalipa"):
+            flash("Akaunti yako inasubiri uthibitisho wa malipo.", "warning")
+            return redirect(url_for("lipa_ada"))
+        return f(*a, **k)
+    return w
+
+def dereva_required(f):
+    @wraps(f)
+    def w(*a, **k):
+        if session.get("role") != "dereva": abort(403)
+        if not session.get("ameshalipa"):
+            flash("Akaunti yako inasubiri uthibitisho wa malipo.", "warning")
+            return redirect(url_for("lipa_ada"))
+        return f(*a, **k)
+    return w
+
+@app.context_processor
+def inject_globals():
+    return {
+        "picha_url": picha_url,
+        "jina_la_mtumiaji": session.get("jina"),
+        "role": session.get("role"),
+        "ameshalipa": session.get("ameshalipa"),
+        "BEI_USAJILI": BEI_USAJILI,
+    }
+
+@app.route("/")
+def index():
+    con = get_db()
+    bidhaa = con.execute("SELECT b.*, w.jina AS muuzaji, w.role AS aina FROM bidhaa b LEFT JOIN watumiaji w ON b.muuzaji_id=w.id ORDER BY b.id DESC").fetchall()
+    con.close()
+    return render_template("index.html", bidhaa=bidhaa)
+
+@app.route("/bidhaa")
+def bidhaa_list():
+    q = request.args.get("q", "").strip()
+    con = get_db()
+    if q:
+        bidhaa = con.execute("SELECT b.*, w.jina AS muuzaji FROM bidhaa b LEFT JOIN watumiaji w ON b.muuzaji_id=w.id WHERE b.jina LIKE ? ORDER BY b.id DESC", (f"%{q}%",)).fetchall()
+    else:
+        bidhaa = con.execute("SELECT b.*, w.jina AS muuzaji, w.role AS aina FROM bidhaa b LEFT JOIN watumiaji w ON b.muuzaji_id=w.id ORDER BY b.id DESC").fetchall()
+    con.close()
+    return render_template("bidhaa.html", bidhaa=bidhaa, q=q)
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "POST":
+        jina = request.form.get("jina", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        simu = request.form.get("simu", "").strip()
+        eneo = request.form.get("eneo", "").strip()
+        siri = request.form.get("siri", "")
+        role = request.form.get("role", "mteja")
+        if role not in BEI_USAJILI: role = "mteja"
+        if not jina or not email or len(siri) < 6:
+            flash("Jaza taarifa zote.", "danger")
+            return redirect(url_for("register"))
+        con = get_db()
+        try:
+            con.execute("INSERT INTO watumiaji (jina,email,simu,eneo,neno_la_siri,role,ameshalipa,tarehe) VALUES (?,?,?,?,?,?,?,?)",
+                        (jina, email, simu, eneo, generate_password_hash(siri), role, 0, datetime.now().isoformat()))
+            con.commit()
+        except sqlite3.IntegrityError:
+            con.close()
+            flash("Email imesajiliwa.", "danger")
+            return redirect(url_for("register"))
+        con.close()
+        flash("Usajili umefanikiwa. Ingia sasa.", "success")
+        return redirect(url_for("login"))
+    return render_template("register.html")
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        siri = request.form.get("siri", "")
+        con = get_db()
+        m = con.execute("SELECT * FROM watumiaji WHERE email=?", (email,)).fetchone()
+        con.close()
+        if m and check_password_hash(m["neno_la_siri"], siri):
+            session["user_id"] = m["id"]
+            session["jina"] = m["jina"]
+            session["role"] = m["role"]
+            session["ameshalipa"] = bool(m["ameshalipa"])
+            if m["role"] in ("muuzaji", "mfanyabiashara", "dereva") and not m["ameshalipa"]:
+                flash("Tafadhali lipa ada na usubiri uthibitisho wa Admin.", "warning")
+                return redirect(url_for("lipa_ada"))
+            pending_id = session.pop("pending_bidhaa_id", None)
+            pending_kiasi = session.pop("pending_kiasi", 1)
+            if pending_id and m["role"] == "mteja":
+                con2 = get_db()
+                con2.execute("INSERT INTO oda (mteja_id,bidhaa_id,kiasi,eneo,simu,hali,tarehe) VALUES (?,?,?,?,?,?,?)",
+                             (m["id"], pending_id, pending_kiasi, m["eneo"], m["simu"], "mpya", datetime.now().isoformat()))
+                con2.commit(); con2.close()
+                flash("Usajili umekamilika na oda yako imepokelewa!", "success")
+                return redirect(url_for("oda_zangu"))
+            return redirect(url_for("index"))
+        flash("Taarifa si sahihi.", "danger")
+    return render_template("login.html")
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("index"))
+
+@app.route("/lipa-ada", methods=["GET", "POST"])
+@login_required
+def lipa_ada():
+    role = session.get("role")
+    if role not in ("muuzaji", "mfanyabiashara", "dereva"):
+        return redirect(url_for("index"))
+    bei = BEI_USAJILI[role]
+    if request.method == "POST":
+        kumbukumbu = request.form.get("kumbukumbu", "").strip()
+        if not kumbukumbu:
+            flash("Weka namba ya muamala.", "danger")
+            return redirect(url_for("lipa_ada"))
+        con = get_db()
+        con.execute("UPDATE watumiaji SET kumbukumbu=? WHERE id=?", (kumbukumbu, session["user_id"]))
+        con.commit(); con.close()
+        flash("Taarifa zako zimetumwa. Subiri Admin athibitishe.", "success")
+        return redirect(url_for("lipa_ada"))
+    con = get_db()
+    m = con.execute("SELECT kumbukumbu, ameshalipa FROM watumiaji WHERE id=?", (session["user_id"],)).fetchone()
+    con.close()
+    return render_template("lipa_ada.html", bei=bei, role=role, kumbukumbu=m["kumbukumbu"], ameshalipa=m["ameshalipa"])
+
+@app.route("/admin/malipo")
+@login_required
+@admin_required
+def admin_malipo():
+    con = get_db()
+    walioomba = con.execute("""
+        SELECT * FROM watumiaji
+        WHERE role IN ('muuzaji','mfanyabiashara','dereva') AND ameshalipa=0 AND kumbukumbu IS NOT NULL AND kumbukumbu != ''
+        ORDER BY id DESC
+    """).fetchall()
+    con.close()
+    return render_template("admin_malipo.html", walioomba=walioomba)
+
+@app.route("/admin/malipo/thibitisha/<int:uid>", methods=["POST"])
+@login_required
+@admin_required
+def admin_thibitisha(uid):
+    con = get_db()
+    con.execute("UPDATE watumiaji SET ameshalipa=1 WHERE id=?", (uid,))
+    con.commit(); con.close()
+    flash("Malipo yamethibitishwa.", "success")
+    return redirect(url_for("admin_malipo"))
+
+@app.route("/admin/malipo/kataa/<int:uid>", methods=["POST"])
+@login_required
+@admin_required
+def admin_kataa(uid):
+    con = get_db()
+    con.execute("UPDATE watumiaji SET kumbukumbu=NULL WHERE id=?", (uid,))
+    con.commit(); con.close()
+    flash("Ombi limekataliwa.", "success")
+    return redirect(url_for("admin_malipo"))
+
+@app.route("/muuzaji/bidhaa", methods=["GET", "POST"])
+@login_required
+@muuzaji_required
+def muuzaji_bidhaa():
+    con = get_db()
+    if request.method == "POST":
+        jina = request.form.get("jina", "").strip()
+        maelezo = request.form.get("maelezo", "").strip()
+        try: bei = float(request.form.get("bei", "0"))
+        except ValueError:
+            flash("Bei si sahihi.", "danger")
+            return redirect(url_for("muuzaji_bidhaa"))
+        try: picha = hifadhi_picha(request.files.get("picha"))
+        except Exception as e:
+            flash("Picha imeshindwa: " + str(e)[:200], "danger")
+            return redirect(url_for("muuzaji_bidhaa"))
+        con.execute("INSERT INTO bidhaa (jina,maelezo,bei,picha,muuzaji_id,tarehe) VALUES (?,?,?,?,?,?)",
+                    (jina, maelezo, bei, picha, session["user_id"], datetime.now().isoformat()))
+        con.commit(); con.close()
+        flash("Bidhaa imeongezwa.", "success")
+        return redirect(url_for("muuzaji_bidhaa"))
+    bidhaa = con.execute("SELECT * FROM bidhaa WHERE muuzaji_id=? ORDER BY id DESC", (session["user_id"],)).fetchall()
+    con.close()
+    return render_template("muuzaji_bidhaa.html", bidhaa=bidhaa)
+
+@app.route("/agiza/<int:bidhaa_id>", methods=["POST"])
+def agiza(bidhaa_id):
+    kiasi = int(request.form.get("kiasi", 1))
+    if not session.get("user_id"):
+        session["pending_bidhaa_id"] = bidhaa_id
+        session["pending_kiasi"] = kiasi
+        flash("Tafadhali jisajili kwa bure ili kuagiza bidhaa hii.", "warning")
+        return redirect(url_for("register"))
+    if session.get("role") != "mteja":
+        flash("Ni wateja tu wanaweza kufanya oda.", "warning")
+        return redirect(url_for("bidhaa_list"))
+    con = get_db()
+    b = con.execute("SELECT * FROM bidhaa WHERE id=?", (bidhaa_id,)).fetchone()
+    m = con.execute("SELECT * FROM watumiaji WHERE id=?", (session["user_id"],)).fetchone()
+    if not b:
+        con.close(); abort(404)
+    con.execute("INSERT INTO oda (mteja_id,bidhaa_id,kiasi,eneo,simu,hali,muuzaji_id,tarehe) VALUES (?,?,?,?,?,?,?,?)",
+                (session["user_id"], bidhaa_id, kiasi, m["eneo"], m["simu"], "mpya", b["muuzaji_id"], datetime.now().isoformat()))
+    con.commit(); con.close()
+    flash("Oda yako imepokelewa! Utalipa ukifikiwa.", "success")
+    return redirect(url_for("oda_zangu"))
+
+@app.route("/oda-zangu")
+@login_required
+def oda_zangu():
+    con = get_db()
+    oda = con.execute("""
+        SELECT o.*, b.jina AS bidhaa_jina, b.bei, w.jina AS dereva
+        FROM oda o
+        JOIN bidhaa b ON o.bidhaa_id=b.id
+        LEFT JOIN watumiaji w ON o.dereva_id=w.id
+        WHERE o.mteja_id=? ORDER BY o.id DESC
+    """, (session["user_id"],)).fetchall()
+    con.close()
+    return render_template("oda_zangu.html", oda=oda)
+
+@app.route("/muuzaji/oda")
+@login_required
+@muuzaji_required
+def muuzaji_oda():
+    con = get_db()
+    oda = con.execute("""
+        SELECT o.*, b.jina AS bidhaa_jina, m.jina AS mteja, m.simu AS mteja_simu
+        FROM oda o
+        JOIN bidhaa b ON o.bidhaa_id=b.id
+        JOIN watumiaji m ON o.mteja_id=m.id
+        WHERE o.muuzaji_id=? ORDER BY o.id DESC
+    """, (session["user_id"],)).fetchall()
+    con.close()
+    return render_template("muuzaji_oda.html", oda=oda)
+
+@app.route("/muuzaji/oda/tayari/<int:oda_id>", methods=["POST"])
+@login_required
+@muuzaji_required
+def muuzaji_tayari(oda_id):
+    con = get_db()
+    con.execute("UPDATE oda SET hali='tayari' WHERE id=? AND muuzaji_id=? AND hali='mpya'",
+                (oda_id, session["user_id"]))
+    con.commit(); con.close()
+    flash("Oda imewekwa tayari kwa dereva.", "success")
+    return redirect(url_for("muuzaji_oda"))
+
+@app.route("/dereva/oda")
+@login_required
+@dereva_required
+def dereva_oda():
+    con = get_db()
+    oda = con.execute("""
+        SELECT o.*, b.jina AS bidhaa_jina, m.jina AS mteja
+        FROM oda o
+        JOIN bidhaa b ON o.bidhaa_id=b.id
+        JOIN watumiaji m ON o.mteja_id=m.id
+        WHERE o.hali='tayari' OR (o.dereva_id=? AND o.hali IN ('inasafirishwa','imekamilika'))
+        ORDER BY o.id DESC
+    """, (session["user_id"],)).fetchall()
+    con.close()
+    return render_template("dereva_oda.html", oda=oda)
+
+@app.route("/dereva/chukua/<int:oda_id>", methods=["POST"])
+@login_required
+@dereva_required
+def dereva_chukua(oda_id):
+    con = get_db()
+    con.execute("UPDATE oda SET dereva_id=?, hali='inasafirishwa' WHERE id=? AND hali='tayari'",
+                (session["user_id"], oda_id))
+    con.commit(); con.close()
+    flash("Umepokea oda.", "success")
+    return redirect(url_for("dereva_oda"))
+
+@app.route("/dereva/kamilisha/<int:oda_id>", methods=["POST"])
+@login_required
+@dereva_required
+def dereva_kamilisha(oda_id):
+    con = get_db()
+    con.execute("UPDATE oda SET hali='imekamilika' WHERE id=? AND dereva_id=?",
+                (oda_id, session["user_id"]))
+    con.commit(); con.close()
+    flash("Oda imekamilika na malipo yamepokelewa.", "success")
+    return redirect(url_for("dereva_oda"))
+
+@app.errorhandler(403)
+def e403(e): return render_template("403.html"), 403
+@app.errorhandler(404)
+def e404(e): return render_template("404.html"), 404
+
+
+@app.route("/muuzaji/bidhaa/futa/<int:bidhaa_id>", methods=["POST"])
+@login_required
+@muuzaji_required
+def muuzaji_futa_bidhaa(bidhaa_id):
+    con = get_db()
+    con.execute("DELETE FROM bidhaa WHERE id=? AND muuzaji_id=?", (bidhaa_id, session["user_id"]))
+    con.commit(); con.close()
+    flash("Bidhaa imefutwa.", "success")
+    return redirect(url_for("muuzaji_bidhaa"))
+
+
+@app.route("/admin/bidhaa/futa/<int:bidhaa_id>", methods=["POST"])
+@login_required
+@admin_required
+def admin_futa_bidhaa(bidhaa_id):
+    con = get_db()
+    con.execute("DELETE FROM bidhaa WHERE id=?", (bidhaa_id,))
+    con.commit(); con.close()
+    flash("Bidhaa imefutwa na Admin.", "success")
+    return redirect(url_for("bidhaa_list"))
+
+def tengeneza_admin():
+    email = input("Admin email: ").strip().lower()
+    siri = input("Password: ")
+    jina = input("Jina: ").strip() or "Admin"
+    con = get_db()
+    try:
+        con.execute("INSERT INTO watumiaji (jina,email,neno_la_siri,role,ameshalipa,tarehe) VALUES (?,?,?,?,?,?)",
+                    (jina, email, generate_password_hash(siri), "admin", 1, datetime.now().isoformat()))
+        con.commit(); print("Admin ameundwa.")
+    except sqlite3.IntegrityError:
+        print("Email ipo.")
+    con.close()
+
+if __name__ == "__main__":
+    app.run(debug=True, host="0.0.0.0", port=5000)

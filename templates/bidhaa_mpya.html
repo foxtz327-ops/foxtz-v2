@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Ongeza Bidhaa{% endblock %}
+{% block content %}
+<h2 style="font-size:1.4rem;font-weight:800;margin-bottom:18px;">Ongeza Bidhaa Mpya</h2>
+<form class="glass" method="post" enctype="multipart/form-data">
+    <label>Jina la bidhaa</label>
+    <input type="text" name="jina" required>
+    <label>Maelezo</label>
+    <textarea name="maelezo" rows="3"></textarea>
+    <label>Bei (TSh)</label>
+    <input type="number" name="bei" step="0.01" min="0" required>
+    <label>Picha</label>
+    <input type="file" name="picha" accept="image/*" required>
+    <button type="submit">Hifadhi Bidhaa</button>
+</form>
+{% endblock %}

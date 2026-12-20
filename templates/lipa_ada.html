@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}Lipa Ada{% endblock %}{% block content %}
+{% if ameshalipa %}
+    <div class="hero">
+        <h1>Akaunti Yako <span>Imethibitishwa</span> ✅</h1>
+        <p>Unaweza kuendelea kutumia mfumo.</p>
+    </div>
+    <a href="{{ url_for('index') }}"><button>Rudi Nyumbani</button></a>
+{% else %}
+    <div class="hero">
+        <h1>Lipa Ada ya <span>{{ role|capitalize }}</span></h1>
+        <p>Kiasi kinachohitajika: <b style="color:#facc15;font-size:1.2rem;">TSh {{ "%.0f"|format(bei) }}</b></p>
+    </div>
+    {% if kumbukumbu %}
+        <div class="flash success">
+            ✅ Namba ya muamala <b>{{ kumbukumbu }}</b> imetumwa. Subiri Admin athibitishe malipo yako.
+        </div>
+    {% else %}
+        <form class="glass" method="post">
+            <p style="color:#94a3b8;margin-bottom:12px;">Lipa kwa M-Pesa, Tigo Pesa, au Airtel Money kisha weka namba ya muamala hapa chini.</p>
+            <label>Namba ya Muamala (Mfano: MP123456789)</label>
+            <input type="text" name="kumbukumbu" placeholder="Weka namba ya muamala" required>
+            <button type="submit">Tuma kwa Admin</button>
+        </form>
+    {% endif %}
+{% endif %}
+{% endblock %}

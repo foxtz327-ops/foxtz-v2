@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Oda Zangu{% endblock %}{% block content %}
+<h2 style="font-size:1.4rem;font-weight:800;margin-bottom:18px;">Oda Zangu</h2>
+<div class="grid">
+    {% for o in oda %}
+        <div class="card">
+            <div class="body">
+                <h3>{{ o['bidhaa_jina'] }}</h3>
+                <p>Kiasi: {{ o['kiasi'] }} | Bei: TSh {{ "%.0f"|format(o['bei']) }}</p>
+                <p>Hali: <b style="color:#facc15;">{{ o['hali'] }}</b></p>
+                {% if o['dereva'] %}<p>Dereva: {{ o['dereva'] }}</p>{% endif %}
+            </div>
+        </div>
+    {% else %}<p>Huna oda bado.</p>{% endfor %}
+</div>
+{% endblock %}

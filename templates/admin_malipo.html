@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}Malipo - Admin{% endblock %}{% block content %}
+<h2 style="font-size:1.4rem;font-weight:800;margin-bottom:18px;">Thibitisha Malipo ya Wanachama</h2>
+<div class="grid">
+    {% for m in walioomba %}
+        <div class="card">
+            <div class="body">
+                <h3>{{ m['jina'] }}</h3>
+                <p>Role: <b style="color:#facc15;">{{ m['role'] }}</b></p>
+                <p>Simu: {{ m['simu'] or '—' }}</p>
+                <p>Email: {{ m['email'] }}</p>
+                <p>Namba ya Muamala: <b style="color:#22c55e;">{{ m['kumbukumbu'] }}</b></p>
+                <p>Kiasi: TSh {{ "%.0f"|format(BEI_USAJILI[m['role']]) }}</p>
+                <form method="post" action="{{ url_for('admin_thibitisha', uid=m['id']) }}" style="display:inline;">
+                    <button style="background:#16a34a;">Thibitisha</button>
+                </form>
+                <form method="post" action="{{ url_for('admin_kataa', uid=m['id']) }}" style="display:inline;">
+                    <button class="danger">Kataa</button>
+                </form>
+            </div>
+        </div>
+    {% else %}
+        <p>Hakuna maombi ya malipo yanayosubiri.</p>
+    {% endfor %}
+</div>
+{% endblock %}

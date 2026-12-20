@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}Oda za Dereva{% endblock %}{% block content %}
+<h2 style="font-size:1.4rem;font-weight:800;margin-bottom:18px;">Oda Zilizo Tayari</h2>
+<div class="grid">
+    {% for o in oda %}
+        <div class="card">
+            <div class="body">
+                <h3>{{ o['bidhaa_jina'] }} (x{{ o['kiasi'] }})</h3>
+                <p>Mteja: {{ o['mteja'] }} | Simu: {{ o['simu'] or '—' }}</p>
+                <p>Eneo: {{ o['eneo'] or '—' }}</p>
+                <p>Hali: <b style="color:#facc15;">{{ o['hali'] }}</b></p>
+                {% if o['hali'] == 'tayari' %}
+                <form method="post" action="{{ url_for('dereva_chukua', oda_id=o['id']) }}">
+                    <button>Chukua Oda</button>
+                </form>
+                {% elif o['hali'] == 'inasafirishwa' and o['dereva_id'] == session['user_id'] %}
+                <form method="post" action="{{ url_for('dereva_kamilisha', oda_id=o['id']) }}">
+                    <button style="background:#16a34a;">Imefikishwa & Imelipwa</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    {% else %}<p>Hakuna oda tayari.</p>{% endfor %}
+</div>
+{% endblock %}

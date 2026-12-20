@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Ingia{% endblock %}
+{% block content %}
+<h2 style="font-size:1.4rem;font-weight:800;margin-bottom:18px;">Ingia</h2>
+<form class="glass" method="post">
+    <label>Barua pepe</label>
+    <input type="email" name="email" required>
+    <label>Neno la siri</label>
+    <input type="password" name="siri" required>
+    <button type="submit">Ingia</button>
+</form>
+<p style="margin-top:14px;color:#94a3b8;">Huna akaunti? <a href="{{ url_for('register') }}" style="color:#f97316;">Jisajili</a></p>
+{% endblock %}
