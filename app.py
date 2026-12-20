@@ -10,6 +10,7 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "dev-secret")
 
 DATABASE = os.environ.get("DATABASE", "foxtz.db")
+DATABASE_URL = os.environ.get("DATABASE_URL")
 UPLOAD_FOLDER = "static/uploads"
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
@@ -30,6 +31,10 @@ BEI_USAJILI = {
 }
 
 def get_db():
+    if DATABASE_URL:
+        con = psycopg2.connect(DATABASE_URL)
+        con.cursor_factory = psycopg2.extras.RealDictCursor
+        return con
     con = sqlite3.connect(DATABASE)
     con.row_factory = sqlite3.Row
     return con
