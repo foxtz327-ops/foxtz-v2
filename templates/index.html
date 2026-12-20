@@ -10,6 +10,12 @@
     </form>
 </div>
 
+<div style="display:flex;gap:8px;margin-bottom:16px;">
+    <a href="{{ url_for('index', aina='zote') }}" style="padding:8px 14px;border-radius:99px;text-decoration:none;background:{% if aina=='zote' %}#f97316;color:#111{% else %}rgba(255,255,255,0.08);color:#fff{% endif %};font-weight:600;">Zote</a>
+    <a href="{{ url_for('index', aina='chakula') }}" style="padding:8px 14px;border-radius:99px;text-decoration:none;background:{% if aina=='chakula' %}#f97316;color:#111{% else %}rgba(255,255,255,0.08);color:#fff{% endif %};font-weight:600;">🍲 Chakula</a>
+    <a href="{{ url_for('index', aina='bidhaa') }}" style="padding:8px 14px;border-radius:99px;text-decoration:none;background:{% if aina=='bidhaa' %}#f97316;color:#111{% else %}rgba(255,255,255,0.08);color:#fff{% endif %};font-weight:600;">🛍️ Bidhaa</a>
+</div>
+
 <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
     <h2 style="font-size:1.2rem;font-weight:700;">Bidhaa Mpya</h2>
     <a href="{{ url_for('bidhaa_list') }}" style="color:#fb923c;text-decoration:none;">Ona zote →</a>
@@ -17,9 +23,9 @@
 
 <div class="grid">
     {% for b in bidhaa %}
-        <div class="card">
-            <span class="badge" style="position:absolute;top:12px;left:12px;background:#f97316;color:#111;font-size:.7rem;padding:4px 8px;border-radius:99px;font-weight:700;">
-                {% if b['aina'] == 'chakula' %}🍲 Chakula{% else %}🛍️ Bidhaa{% endif %}
+        <div class="card" style="position:relative;">
+            <span style="position:absolute;top:12px;left:12px;background:#f97316;color:#111;font-size:.7rem;padding:4px 8px;border-radius:99px;font-weight:700;">
+                {% if b['aina'] == 'muuzaji' %}🍲 Chakula{% else %}🛍️ Bidhaa{% endif %}
             </span>
             <img src="{{ picha_url(b['picha']) }}" onerror="this.src='https://via.placeholder.com/400x300?text=Hakuna+Picha'">
             <div class="body">

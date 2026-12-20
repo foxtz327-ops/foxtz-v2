@@ -1,7 +1,14 @@
 {% extends "base.html" %}
 {% block title %}Bidhaa - FOX TZ{% endblock %}
 {% block content %}
-<h2 style="font-size:1.4rem;font-weight:800;margin-bottom:18px;">Bidhaa Zote</h2>
+<h2 style="font-size:1.4rem;font-weight:800;margin-bottom:12px;">Bidhaa Zote</h2>
+
+<div style="display:flex;gap:8px;margin-bottom:16px;">
+    <a href="{{ url_for('bidhaa_list', aina='zote') }}" style="padding:8px 14px;border-radius:99px;text-decoration:none;background:{% if aina=='zote' %}#f97316;color:#111{% else %}rgba(255,255,255,0.08);color:#fff{% endif %};font-weight:600;">Zote</a>
+    <a href="{{ url_for('bidhaa_list', aina='chakula') }}" style="padding:8px 14px;border-radius:99px;text-decoration:none;background:{% if aina=='chakula' %}#f97316;color:#111{% else %}rgba(255,255,255,0.08);color:#fff{% endif %};font-weight:600;">🍲 Chakula</a>
+    <a href="{{ url_for('bidhaa_list', aina='bidhaa') }}" style="padding:8px 14px;border-radius:99px;text-decoration:none;background:{% if aina=='bidhaa' %}#f97316;color:#111{% else %}rgba(255,255,255,0.08);color:#fff{% endif %};font-weight:600;">🛍️ Bidhaa</a>
+</div>
+
 <div class="grid">
     {% for b in bidhaa %}
         <div class="card" style="position:relative;">
