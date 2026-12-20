@@ -451,12 +451,10 @@ def tengeneza_admin():
 
 def tengeneza_admin_auto():
     con = get_db()
-    try:
-        con.execute("INSERT INTO watumiaji (jina,email,neno_la_siri,role,ameshalipa,tarehe) VALUES (?,?,?,?,?,?)",
-                    ("Admin", "admin@foxtz.com", generate_password_hash("123456"), "admin", 1, datetime.now().isoformat()))
-        con.commit()
-    except sqlite3.IntegrityError:
-        pass
+    pw = generate_password_hash("123456")
+    con.execute("INSERT OR REPLACE INTO watumiaji (id,jina,email,neno_la_siri,role,ameshalipa,tarehe) VALUES (1,?,?,?,?,?,?)",
+                ("Admin", "admin@foxtz.com", pw, "admin", 1, datetime.now().isoformat()))
+    con.commit()
     con.close()
 
 tengeneza_admin_auto()
