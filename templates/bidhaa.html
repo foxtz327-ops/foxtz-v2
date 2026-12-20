@@ -1,31 +1,43 @@
 {% extends "base.html" %}
-{% block title %}Bidhaa - FOX TZ{% endblock %}
+{% block title %}Soko la FOX TZ{% endblock %}
 {% block content %}
 <h2 style="font-size:1.4rem;font-weight:800;margin-bottom:12px;">Soko la FOX TZ</h2>
 
-<h2 style="font-size:1.3rem;font-weight:800;margin:30px 0 10px;">🛍️ Bidhaa</h2>
+{% if role in ('admin', 'muuzaji', 'mfanyabiashara') %}
+<div style="margin-bottom:16px;">
+    <a href="{{ url_for('muuzaji_bidhaa') }}" style="display:inline-block;padding:12px 20px;background:#f97316;color:#111;font-weight:800;border-radius:10px;text-decoration:none;">
+        ➕ Ongeza Bidhaa / Chakula
+    </a>
+</div>
+{% endif %}
+
+<h3 style="margin:20px 0 10px;">🛍️ Bidhaa</h3>
 <div class="grid">
     {% for b in bidhaa %}
-        <div class="card" style="position:relative;">
-            <span style="position:absolute;top:12px;left:12px;background:#f97316;color:#111;font-size:.7rem;padding:4px 8px;border-radius:99px;font-weight:700;">🛍️ Bidhaa</span>
+        <div class="card">
             <img src="{{ picha_url(b['picha']) }}" onerror="this.src='https://via.placeholder.com/400x300?text=Hakuna+Picha'">
             <div class="body">
                 <h3>{{ b['jina'] }}</h3>
-                <p style="font-size:.8rem;color:#94a3b8;">Muuza: {{ b['muuzaji'] or 'FOX TZ' }}</p>
                 <p class="price">TSh {{ "%.0f"|format(b['bei']) }}</p>
-                <form method="post" action="{{ url_for('agiza', bidhaa_id=b['id']) }}" style="background:transparent;padding:0;box-shadow:none;max-width:none;">
-                    <input type="hidden" name="kiasi" value="1">
-                    <button type="submit">Agiza Sasa</button>
-                </form>
-                {% if role == 'admin' %}
-                <form method="post" action="{{ url_for('admin_futa_bidhaa', bidhaa_id=b['id']) }}" onsubmit="return confirm('Futa bidhaa hii?');" style="background:transparent;padding:0;box-shadow:none;max-width:none;">
-                    <button class="danger" style="margin-top:6px;">Futa (Admin)</button>
-                </form>
-                {% endif %}
             </div>
         </div>
     {% else %}
         <p>Hakuna bidhaa bado.</p>
+    {% endfor %}
+</div>
+
+<h3 style="margin:30px 0 10px;">🍲 Chakula</h3>
+<div class="grid">
+    {% for b in chakula %}
+        <div class="card">
+            <img src="{{ picha_url(b['picha']) }}" onerror="this.src='https://via.placeholder.com/400x300?text=Hakuna+Picha'">
+            <div class="body">
+                <h3>{{ b['jina'] }}</h3>
+                <p class="price">TSh {{ "%.0f"|format(b['bei']) }}</p>
+            </div>
+        </div>
+    {% else %}
+        <p>Hakuna chakula bado.</p>
     {% endfor %}
 </div>
 {% endblock %}
