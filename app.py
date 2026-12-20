@@ -170,37 +170,21 @@ def inject_globals():
 
 @app.route("/")
 def index():
-    aina = request.args.get("aina", "zote")
     con = get_db()
-    base = "SELECT b.*, w.jina AS muuzaji, w.role AS aina FROM bidhaa b LEFT JOIN watumiaji w ON b.muuzaji_id=w.id"
-    where, params = [], []
-    if aina == "chakula":
-        where.append("w.role='muuzaji'")
-    elif aina == "bidhaa":
-        where.append("(w.role!='muuzaji' OR w.role IS NULL)")
-    q = base + (" WHERE " + " AND ".join(where) if where else "") + " ORDER BY b.id DESC"
-    bidhaa = con.execute(sql(q), params).fetchall()
+    chakula = con.execute(sql("SELECT b.*, w.jina AS muuzaji FROM bidhaa b JOIN watumiaji w ON b.muuzaji_id=w.id WHERE w.role='muuzaji' ORDER BY b.id DESC")).fetchall()
+    bidhaa = con.execute(sql("SELECT b.*, w.jina AS muuzaji FROM bidhaa b LEFT JOIN watumiaji w ON b.muuzaji_id=w.id WHERE w.role!='muuzaji' OR w.role IS NULL ORDER BY b.id DESC")).fetchall()
     con.close()
-    return render_template("index.html", bidhaa=bidhaa, aina=aina)
+    return render_template("index.html", chakula=chakula, bidhaa=bidhaa)
 
 @app.route("/bidhaa")
 def bidhaa_list():
     q = request.args.get("q", "").strip()
-    aina = request.args.get("aina", "zote")
     con = get_db()
-    base = "SELECT b.*, w.jina AS muuzaji, w.role AS aina FROM bidhaa b LEFT JOIN watumiaji w ON b.muuzaji_id=w.id"
-    where, params = [], []
-    if q:
-        where.append("b.jina LIKE ?")
-        params.append(f"%{q}%")
-    if aina == "chakula":
-        where.append("w.role='muuzaji'")
-    elif aina == "bidhaa":
-        where.append("(w.role!='muuzaji' OR w.role IS NULL)")
-    sql_q = base + (" WHERE " + " AND ".join(where) if where else "") + " ORDER BY b.id DESC"
-    bidhaa = con.execute(sql(sql_q), params).fetchall()
+    like = f"%{q}%" if q else "%"
+    chakula = con.execute(sql("SELECT b.*, w.jina AS muuzaji FROM bidhaa b JOIN watumiaji w ON b.muuzaji_id=w.id WHERE w.role='muuzaji' AND b.jina LIKE ? ORDER BY b.id DESC"), (like,)).fetchall()
+    bidhaa = con.execute(sql("SELECT b.*, w.jina AS muuzaji FROM bidhaa b LEFT JOIN watumiaji w ON b.muuzaji_id=w.id WHERE (w.role!='muuzaji' OR w.role IS NULL) AND b.jina LIKE ? ORDER BY b.id DESC"), (like,)).fetchall()
     con.close()
-    return render_template("bidhaa.html", bidhaa=bidhaa, q=q, aina=aina)
+    return render_template("bidhaa.html", chakula=chakula, bidhaa=bidhaa, q=q)
 
 @app.route("/register", methods=["GET", "POST"])
 def register():

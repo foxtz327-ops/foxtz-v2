@@ -3,11 +3,9 @@
 {% block content %}
 <h2 style="font-size:1.4rem;font-weight:800;margin-bottom:12px;">Soko la FOX TZ</h2>
 
-<div class="section-title" style="margin-top:20px;">
-    <h2 style="font-size:1.3rem;font-weight:800;">🍲 Chakula (Mgahawa)</h2>
-</div>
+<h2 style="font-size:1.3rem;font-weight:800;margin:20px 0 10px;">🍲 Chakula (Mgahawa)</h2>
 <div class="grid">
-    {% for b in bidhaa if b['aina'] == 'muuzaji' %}
+    {% for b in chakula %}
         <div class="card" style="position:relative;">
             <span style="position:absolute;top:12px;left:12px;background:#f97316;color:#111;font-size:.7rem;padding:4px 8px;border-radius:99px;font-weight:700;">🍲 Chakula</span>
             <img src="{{ picha_url(b['picha']) }}" onerror="this.src='https://via.placeholder.com/400x300?text=Hakuna+Picha'">
@@ -26,11 +24,9 @@
     {% endfor %}
 </div>
 
-<div class="section-title" style="margin-top:32px;">
-    <h2 style="font-size:1.3rem;font-weight:800;">🛍️ Bidhaa Nyingine</h2>
-</div>
+<h2 style="font-size:1.3rem;font-weight:800;margin:30px 0 10px;">🛍️ Bidhaa Nyingine</h2>
 <div class="grid">
-    {% for b in bidhaa if b['aina'] != 'muuzaji' %}
+    {% for b in bidhaa %}
         <div class="card" style="position:relative;">
             <span style="position:absolute;top:12px;left:12px;background:#f97316;color:#111;font-size:.7rem;padding:4px 8px;border-radius:99px;font-weight:700;">🛍️ Bidhaa</span>
             <img src="{{ picha_url(b['picha']) }}" onerror="this.src='https://via.placeholder.com/400x300?text=Hakuna+Picha'">
@@ -50,7 +46,7 @@
             </div>
         </div>
     {% else %}
-        <p>Hakuna bidhaa nyingine bado.</p>
+        <p>Hakuna bidhaa bado.</p>
     {% endfor %}
 </div>
 {% endblock %}
