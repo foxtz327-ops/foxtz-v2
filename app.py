@@ -44,11 +44,30 @@ BEI_USAJILI = {
 def is_pg():
     return bool(DATABASE_URL and psycopg2 is not None)
 
+class PGConnection:
+    def __init__(self, connection):
+        self.connection = connection
+
+    def execute(self, query, params=None):
+        cur = self.connection.cursor()
+        if params is None:
+            cur.execute(query)
+        else:
+            cur.execute(query, params)
+        return cur
+
+    def __getattr__(self, name):
+        return getattr(self.connection, name)
+
+
 def get_db():
     if is_pg():
-        con = psycopg2.connect(DATABASE_URL)
-        con.cursor_factory = psycopg2.extras.RealDictCursor
-        return con
+        con = psycopg2.connect(
+            DATABASE_URL,
+            cursor_factory=psycopg2.extras.RealDictCursor
+        )
+        return PGConnection(con)
+
     con = sqlite3.connect(DATABASE)
     con.row_factory = sqlite3.Row
     return con
