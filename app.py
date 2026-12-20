@@ -43,7 +43,7 @@ def get_db():
 
 def init_db():
     con = get_db()
-    con.executescript("""
+    con.cursor().execute("""
     CREATE TABLE IF NOT EXISTS watumiaji (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         jina TEXT NOT NULL,
