@@ -449,5 +449,17 @@ def tengeneza_admin():
         print("Email ipo.")
     con.close()
 
+def tengeneza_admin_auto():
+    con = get_db()
+    try:
+        con.execute("INSERT INTO watumiaji (jina,email,neno_la_siri,role,ameshalipa,tarehe) VALUES (?,?,?,?,?,?)",
+                    ("Admin", "admin@foxtz.com", generate_password_hash("123456"), "admin", 1, datetime.now().isoformat()))
+        con.commit()
+    except sqlite3.IntegrityError:
+        pass
+    con.close()
+
+tengeneza_admin_auto()
+
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0", port=5000)
