@@ -59,7 +59,7 @@
     <nav>
         <a class="brand" href="{{ url_for('index') }}"><img src="{{ url_for('static', filename='fox_tz_logo.png') }}" alt="FOX TZ"></a>
         <a href="{{ url_for('bidhaa_list') }}">Bidhaa</a>
-        <a href="{{ url_for('chakula_list') }}">🍲 Chakula</a>
+        
         {% if jina_la_mtumiaji %}
             <span class="spacer"></span>
             <span class="pill">👤 {{ jina_la_mtumiaji }} ({{ role }})</span>
@@ -93,7 +93,7 @@
     <div class="bottom-nav">
         <a href="{{ url_for('index') }}">🏠<span>Nyumbani</span></a>
         <a href="{{ url_for('bidhaa_list') }}">🛍️<span>Bidhaa</span></a>
-        <a href="{{ url_for('chakula_list') }}">🍲<span>Chakula</span></a>
+        
         {% if role == 'admin' %}<a href="{{ url_for('admin_malipo') }}">💰<span>Malipo</span></a>{% endif %}
         {% if jina_la_mtumiaji %}<a href="{{ url_for('logout') }}">🚪<span>Toka</span></a>{% else %}<a href="{{ url_for('login') }}">🔑<span>Ingia</span></a>{% endif %}
     </div>

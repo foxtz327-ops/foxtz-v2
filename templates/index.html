@@ -3,44 +3,21 @@
 {% block content %}
 <div class="hero">
     <h1>Karibu <span>FOX TZ</span> 🛍️</h1>
-    <p>Chakula na bidhaa mbalimbali kwa bei nafuu.</p>
-</div>
-
-<div style="max-width:700px;margin:25px auto;padding:18px;background:#111827;border:1px solid #f97316;border-radius:16px;">
-    <h2 style="margin:0 0 12px;text-align:center;">🔎 FOX TZ SMART SEARCH</h2>
-    <form method="get" action="{{ url_for('tafuta') }}" style="display:flex;gap:8px;margin:0;padding:0;background:transparent;box-shadow:none;max-width:none;">
-        <input type="search" name="q" placeholder="Tafuta chakula au bidhaa..." required style="flex:1;min-width:0;margin:0;">
-        <button type="submit" style="margin:0;white-space:nowrap;">TAFUTA</button>
+    <p>Bidhaa za kisasa, bei nafuu, huduma ya haraka. Tafuta unachohitaji hapa.</p>
+    <form class="search" method="get" action="{{ url_for('bidhaa_list') }}" style="margin-top:16px;display:flex;gap:8px;">
+        <input type="text" name="q" placeholder="Tafuta bidhaa..." style="flex:1;">
+        <button type="submit">Tafuta</button>
     </form>
-    <p style="text-align:center;color:#cbd5e1;font-size:.8rem;margin:10px 0 0;">Tafuta bidhaa na chakula sehemu moja.</p>
 </div>
 
-<h2 style="font-size:1.3rem;font-weight:800;margin:20px 0 10px;">🍲 Chakula (Mgahawa)</h2>
-<div class="grid">
-    {% for b in chakula %}
-        <div class="card" style="position:relative;">
-            <span style="position:absolute;top:12px;left:12px;background:#f97316;color:#111;font-size:.7rem;padding:4px 8px;border-radius:99px;font-weight:700;">🍲 Chakula</span>
-            <img src="{{ picha_url(b['picha']) }}" onerror="this.src='https://via.placeholder.com/400x300?text=Hakuna+Picha'">
-            <div class="body">
-                <h3>{{ b['jina'] }}</h3>
-                <p style="font-size:.85rem;color:#94a3b8;">{{ b['maelezo'] or '' }}</p>
-                <p class="price">TSh {{ "%.0f"|format(b['bei']) }}</p>
-                <form method="post" action="{{ url_for('agiza', bidhaa_id=b['id']) }}" style="background:transparent;padding:0;box-shadow:none;max-width:none;">
-                    <input type="hidden" name="kiasi" value="1">
-                    <button type="submit">Agiza Sasa</button>
-                </form>
-            </div>
-        </div>
-    {% else %}
-        <p>Hakuna chakula bado.</p>
-    {% endfor %}
+<div class="section-title" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+    <h2 style="font-size:1.2rem;font-weight:700;">Bidhaa Mpya</h2>
+    <a href="{{ url_for('bidhaa_list') }}" style="color:#fb923c;text-decoration:none;">Ona zote →</a>
 </div>
 
-<h2 style="font-size:1.3rem;font-weight:800;margin:30px 0 10px;">🛍️ Bidhaa Nyingine</h2>
 <div class="grid">
     {% for b in bidhaa %}
-        <div class="card" style="position:relative;">
-            <span style="position:absolute;top:12px;left:12px;background:#f97316;color:#111;font-size:.7rem;padding:4px 8px;border-radius:99px;font-weight:700;">🛍️ Bidhaa</span>
+        <div class="card">
             <img src="{{ picha_url(b['picha']) }}" onerror="this.src='https://via.placeholder.com/400x300?text=Hakuna+Picha'">
             <div class="body">
                 <h3>{{ b['jina'] }}</h3>

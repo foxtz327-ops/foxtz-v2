@@ -207,17 +207,18 @@ def inject_globals():
 @app.route("/")
 def index():
     con = get_db()
-    chakula = con.execute("SELECT * FROM bidhaa WHERE aina='chakula' ORDER BY id DESC").fetchall()
-    bidhaa = con.execute("SELECT * FROM bidhaa WHERE aina!='chakula' OR aina IS NULL ORDER BY id DESC").fetchall()
+    bidhaa = con.execute(sql("SELECT * FROM bidhaa ORDER BY id DESC")).fetchall()
     con.close()
-    return render_template("index.html", chakula=chakula, bidhaa=bidhaa)
+    return render_template("index.html", bidhaa=bidhaa)
 
 @app.route("/bidhaa")
 def bidhaa_list():
     q = request.args.get("q", "").strip()
     con = get_db()
-    like = f"%{q}%" if q else "%"
-    bidhaa = con.execute(sql("SELECT b.*, w.jina AS muuzaji FROM bidhaa b LEFT JOIN watumiaji w ON b.muuzaji_id=w.id WHERE b.aina='bidhaa' AND b.jina LIKE ? ORDER BY b.id DESC"), (like,)).fetchall()
+    if q:
+        bidhaa = con.execute(sql("SELECT * FROM bidhaa WHERE jina LIKE ? ORDER BY id DESC"), (f"%{q}%",)).fetchall()
+    else:
+        bidhaa = con.execute(sql("SELECT * FROM bidhaa ORDER BY id DESC")).fetchall()
     con.close()
     return render_template("bidhaa.html", bidhaa=bidhaa, q=q)
 
