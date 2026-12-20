@@ -1,14 +1,18 @@
 {% extends "base.html" %}{% block title %}Referral - Admin{% endblock %}{% block content %}
-<h2>Referral & Zawadi</h2>
+<h2 style="font-size:1.4rem;font-weight:800;margin-bottom:18px;">Referral & Zawadi</h2>
 <div class="grid">
     {% for u in users %}
         <div class="card"><div class="body">
             <h3>{{ u['jina'] }}</h3>
-            <p>Code: {{ u['referral_code'] }}</p>
-            <p>Wallet: TSh {{ "%.0f"|format(u['wallet'] or 0) }}</p>
-            <p>Waliokualika: {{ u['referred_count'] or 0 }}</p>
-            <p>Waliokualika: {{ u['referred_count'] or 0 }}</p>
-            <p>Link: {% if u['referral_code'] %}<a href="/r/{{ u['referral_code'] }}">/r/{{ u['referral_code'] }}</a>{% else %}—{% endif %}</p>
+            <p>Code: {{ u['referral_code'] or '—' }}</p>
+            <p>Wallet: <b style="color:#facc15;">TSh {{ "%.0f"|format(u['wallet'] or 0) }}</b></p>
+            <p><b>Waliokualika: {{ u['referred_count'] or 0 }}</b></p>
+            {% if u['referred_names'] %}
+                <p>Walioalikwa: {{ u['referred_names'] }}</p>
+            {% endif %}
+            {% if u['referral_code'] %}
+                <p>Link: <a href="/r/{{ u['referral_code'] }}">/r/{{ u['referral_code'] }}</a></p>
+            {% endif %}
         </div></div>
     {% endfor %}
 </div>

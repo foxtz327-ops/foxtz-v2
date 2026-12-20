@@ -539,7 +539,12 @@ def referral(code):
 @admin_required
 def admin_referral():
     con = get_db()
-    users = con.execute(sql("SELECT * FROM watumiaji ORDER BY id DESC")).fetchall()
+    users = con.execute(sql("""
+        SELECT w.*,
+               (SELECT COUNT(*) FROM watumiaji x WHERE x.referred_by = w.id) AS referred_count,
+               (SELECT STRING_AGG(x.jina, ', ') FROM watumiaji x WHERE x.referred_by = w.id) AS referred_names
+        FROM watumiaji w ORDER BY w.id DESC
+    """)).fetchall()
     con.close()
     return render_template("admin_referral.html", users=users)
 
