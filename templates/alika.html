@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Alika Marafiki{% endblock %}{% block content %}
+<h2 style="font-size:1.4rem;font-weight:800;margin-bottom:18px;">🎁 Alika Marafiki</h2>
+
+<div class="card" style="margin-bottom:20px;"><div class="body">
+    <p>Link yako ya kualika:</p>
+    <p style="word-break:break-all;background:rgba(255,255,255,0.08);padding:10px;border-radius:8px;">
+        https://foxtz-v2.onrender.com/r/{{ u['referral_code'] or '—' }}
+    </p>
+    <p><b>Marafiki walioalikwa:</b> {{ cnt }} / 5</p>
+    <p><b>Zawadi yako (Wallet):</b> <span style="color:#facc15;font-weight:800;">TSh {{ "%.0f"|format(u['wallet'] or 0) }}</span></p>
+    {% if cnt < 5 %}
+        <p style="color:#94a3b8;">Alika marafiki {{ 5 - cnt }} zaidi ili upate TSh 20!</p>
+    {% else %}
+        <p style="color:#22c55e;font-weight:700;">Hongera! Umefikisha 5 na umepata TSh 20.</p>
+    {% endif %}
+</div></div>
+{% endblock %}

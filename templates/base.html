@@ -63,7 +63,7 @@
         {% if jina_la_mtumiaji %}
             <span class="spacer"></span>
             <span class="pill">👤 {{ jina_la_mtumiaji }} ({{ role }})</span>
-            {% if role == 'admin' %}
+            {% if role != 'admin' %}<a href="{{ url_for('alika') }}" style="color:#facc15;">🎁 Alika</a>{% endif %}{% if role == 'admin' %}
                 <a href="{{ url_for('admin_watumiaji') }}" style="color:#facc15;">👥 Watumiaji</a><a href="{{ url_for('admin_referral') }}" style="color:#facc15;">🎁 Referral</a><a href="{{ url_for('admin_malipo') }}" style="color:#facc15;font-weight:700;">💰 Malipo</a>
                 <a href="{{ url_for('muuzaji_bidhaa') }}" style="color:#facc15;font-weight:700;">➕ Ongeza</a>
                 <a href="{{ url_for('muuzaji_oda') }}">🧾 Oda</a><a href="{{ url_for('admin_oda') }}" style="color:#facc15;">📊 Ripoti</a>

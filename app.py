@@ -548,6 +548,16 @@ def admin_referral():
     con.close()
     return render_template("admin_referral.html", users=users)
 
+
+@app.route("/alika")
+@login_required
+def alika():
+    con = get_db()
+    u = con.execute(sql("SELECT * FROM watumiaji WHERE id=?"), (session["user_id"],)).fetchone()
+    cnt = con.execute(sql("SELECT COUNT(*) AS c FROM watumiaji WHERE referred_by=?"), (session["user_id"],)).fetchone()["c"]
+    con.close()
+    return render_template("alika.html", u=u, cnt=cnt)
+
 def tengeneza_admin():
     email = input("Admin email: ").strip().lower()
     siri = input("Password: ")
