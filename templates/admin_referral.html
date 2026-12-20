@@ -6,6 +6,8 @@
             <h3>{{ u['jina'] }}</h3>
             <p>Code: {{ u['referral_code'] }}</p>
             <p>Wallet: TSh {{ "%.0f"|format(u['wallet'] or 0) }}</p>
+            <p>Waliokualika: {{ u['referred_count'] or 0 }}</p>
+            <p>Waliokualika: {{ u['referred_count'] or 0 }}</p>
             <p>Link: {% if u['referral_code'] %}<a href="/r/{{ u['referral_code'] }}">/r/{{ u['referral_code'] }}</a>{% else %}—{% endif %}</p>
         </div></div>
     {% endfor %}
