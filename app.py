@@ -480,13 +480,22 @@ def tengeneza_admin():
 def tengeneza_admin_auto():
     con = get_db()
     pw = generate_password_hash("123456")
-    if is_pg():
-        con.execute("INSERT INTO watumiaji (jina,email,neno_la_siri,role,ameshalipa,tarehe) VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT (email) DO UPDATE SET neno_la_siri=EXCLUDED.neno_la_siri",
-                    ("Admin", "admin@foxtz.com", pw, "admin", 1, datetime.now().isoformat()))
-    else:
-        con.execute("INSERT OR REPLACE INTO watumiaji (jina,email,neno_la_siri,role,ameshalipa,tarehe) VALUES (?,?,?,?,?,?)",
-                    ("Admin", "admin@foxtz.com", pw, "admin", 1, datetime.now().isoformat()))
-    con.commit(); con.close()
+    try:
+        if is_pg():
+            cur = con.cursor()
+            cur.execute(
+                "INSERT INTO watumiaji (jina,email,neno_la_siri,role,ameshalipa,tarehe) VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT (email) DO UPDATE SET neno_la_siri=EXCLUDED.neno_la_siri",
+                ("Admin", "admin@foxtz.com", pw, "admin", 1, datetime.now().isoformat())
+            )
+            cur.close()
+        else:
+            con.execute(
+                "INSERT OR REPLACE INTO watumiaji (jina,email,neno_la_siri,role,ameshalipa,tarehe) VALUES (?,?,?,?,?,?)",
+                ("Admin", "admin@foxtz.com", pw, "admin", 1, datetime.now().isoformat())
+            )
+        con.commit()
+    finally:
+        con.close()
 
 tengeneza_admin_auto()
 
