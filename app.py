@@ -269,9 +269,20 @@ def register():
             flash("Jaza taarifa zote.", "danger")
             return redirect(url_for("register"))
         con = get_db()
+        ref_code = uuid.uuid4().hex[:8]
+        ref = request.form.get("ref", "").strip()
+        ref_user_id = None
+        if ref:
+            r = con.execute(sql("SELECT id FROM watumiaji WHERE referral_code=?"), (ref,)).fetchone()
+            if r:
+                ref_user_id = r["id"]
         try:
-            con.execute(sql("INSERT INTO watumiaji (jina,email,simu,eneo,neno_la_siri,role,ameshalipa,tarehe) VALUES (?,?,?,?,?,?,?,?)"),
-                        (jina, email, simu, eneo, generate_password_hash(siri), role, 0, datetime.now().isoformat()))
+            con.execute(sql("INSERT INTO watumiaji (jina,email,simu,eneo,neno_la_siri,role,ameshalipa,referral_code,referred_by,wallet,tarehe) VALUES (?,?,?,?,?,?,?,?,?,?,?)"),
+                        (jina, email, simu, eneo, generate_password_hash(siri), role, 0, ref_code, ref_user_id, 0, datetime.now().isoformat()))
+            if ref_user_id:
+                cnt = con.execute(sql("SELECT COUNT(*) AS c FROM watumiaji WHERE referred_by=?"), (ref_user_id,)).fetchone()["c"]
+                if cnt == 5:
+                    con.execute(sql("UPDATE watumiaji SET wallet = COALESCE(wallet,0) + 20 WHERE id=?"), (ref_user_id,))
             con.commit()
         except Exception:
             con.close()
@@ -516,6 +527,21 @@ def admin_futa_mtumiaji(uid):
     con.commit(); con.close()
     flash("Mtumiaji amefutwa kabisa.", "success")
     return redirect(url_for("admin_watumiaji"))
+
+
+@app.route("/r/<code>")
+def referral(code):
+    return redirect(url_for("register", ref=code))
+
+
+@app.route("/admin/referral")
+@login_required
+@admin_required
+def admin_referral():
+    con = get_db()
+    users = con.execute(sql("SELECT * FROM watumiaji ORDER BY id DESC")).fetchall()
+    con.close()
+    return render_template("admin_referral.html", users=users)
 
 def tengeneza_admin():
     email = input("Admin email: ").strip().lower()

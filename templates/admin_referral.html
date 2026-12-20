@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Referral - Admin{% endblock %}{% block content %}
+<h2>Referral & Zawadi</h2>
+<div class="grid">
+    {% for u in users %}
+        <div class="card"><div class="body">
+            <h3>{{ u['jina'] }}</h3>
+            <p>Code: {{ u['referral_code'] }}</p>
+            <p>Wallet: TSh {{ "%.0f"|format(u['wallet'] or 0) }}</p>
+            <p>Link: <a href="{{ url_for('referral', code=u['referral_code']) }}">/r/{{ u['referral_code'] }}</a></p>
+        </div></div>
+    {% endfor %}
+</div>
+{% endblock %}

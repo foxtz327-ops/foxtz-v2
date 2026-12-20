@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}Jisajili{% endblock %}{% block content %}
 <h2 style="font-size:1.4rem;font-weight:800;margin-bottom:18px;">Jisajili</h2>
-<form class="glass" method="post">
+<form class="glass" method="post"><input type="hidden" name="ref" value="{{ request.args.get('ref','') }}">
     <label>Jina kamili</label>
     <input type="text" name="jina" required>
     <label>Barua pepe</label>
