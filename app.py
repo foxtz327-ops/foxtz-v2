@@ -142,9 +142,6 @@ def muuzaji_required(f):
     @wraps(f)
     def w(*a, **k):
         if session.get("role") not in ("muuzaji", "mfanyabiashara", "admin"): abort(403)
-        if session.get("role") in ("muuzaji", "mfanyabiashara") and not session.get("ameshalipa"):
-            flash("Akaunti yako inasubiri uthibitisho wa malipo.", "warning")
-            return redirect(url_for("lipa_ada"))
         return f(*a, **k)
     return w
 
