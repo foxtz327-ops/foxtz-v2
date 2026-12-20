@@ -443,6 +443,24 @@ def admin_futa_bidhaa(bidhaa_id):
     flash("Bidhaa imefutwa na Admin.", "success")
     return redirect(url_for("bidhaa_list"))
 
+
+@app.route("/admin/oda")
+@login_required
+@admin_required
+def admin_oda():
+    con = get_db()
+    oda = con.execute("""
+        SELECT o.*, b.jina AS bidhaa_jina, b.bei, m.jina AS mteja, d.jina AS dereva
+        FROM oda o
+        JOIN bidhaa b ON o.bidhaa_id=b.id
+        JOIN watumiaji m ON o.mteja_id=m.id
+        LEFT JOIN watumiaji d ON o.dereva_id=d.id
+        ORDER BY o.id DESC
+    """).fetchall()
+    jumla = sum((o["bei"] * o["kiasi"]) for o in oda if o["hali"] == "imekamilika")
+    con.close()
+    return render_template("admin_oda.html", oda=oda, jumla=jumla)
+
 def tengeneza_admin():
     email = input("Admin email: ").strip().lower()
     siri = input("Password: ")

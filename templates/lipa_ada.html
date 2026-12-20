@@ -8,15 +8,16 @@
 {% else %}
     <div class="hero">
         <h1>Lipa Ada ya <span>{{ role|capitalize }}</span></h1>
-        <p>Kiasi kinachohitajika: <b style="color:#facc15;font-size:1.2rem;">TSh {{ "%.0f"|format(bei) }}</b></p>
+        <p>Kiasi: <b style="color:#facc15;font-size:1.2rem;">TSh {{ "%.0f"|format(bei) }}</b></p>
+        <p style="margin-top:8px;color:#94a3b8;">Tuma kwa: <b>M-Pesa / Tigo Pesa: 07XXXXXXXX (FOX TZ)</b></p>
     </div>
     {% if kumbukumbu %}
         <div class="flash success">
-            ✅ Namba ya muamala <b>{{ kumbukumbu }}</b> imetumwa. Subiri Admin athibitishe malipo yako.
+            ✅ Namba ya muamala <b>{{ kumbukumbu }}</b> imetumwa. Subiri Admin athibitishe.
         </div>
     {% else %}
         <form class="glass" method="post">
-            <p style="color:#94a3b8;margin-bottom:12px;">Lipa kwa M-Pesa, Tigo Pesa, au Airtel Money kisha weka namba ya muamala hapa chini.</p>
+            <p style="color:#94a3b8;margin-bottom:12px;">Baada ya kutuma pesa, weka namba ya muamala hapa chini.</p>
             <label>Namba ya Muamala (Mfano: MP123456789)</label>
             <input type="text" name="kumbukumbu" placeholder="Weka namba ya muamala" required>
             <button type="submit">Tuma kwa Admin</button>

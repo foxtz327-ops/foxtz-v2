@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Oda Zote - Admin{% endblock %}{% block content %}
+<h2 style="font-size:1.4rem;font-weight:800;margin-bottom:8px;">Oda Zote</h2>
+<p style="color:#facc15;font-weight:700;margin-bottom:18px;">Jumla ya Mauzo yaliyokamilika: TSh {{ "%.0f"|format(jumla) }}</p>
+<div class="grid">
+    {% for o in oda %}
+        <div class="card">
+            <div class="body">
+                <h3>{{ o['bidhaa_jina'] }} (x{{ o['kiasi'] }})</h3>
+                <p>Mteja: {{ o['mteja'] }} | Simu: {{ o['simu'] or '—' }}</p>
+                <p>Eneo: {{ o['eneo'] or '—' }}</p>
+                <p>Dereva: {{ o['dereva'] or '—' }}</p>
+                <p>Hali: <b style="color:#facc15;">{{ o['hali'] }}</b></p>
+                <p class="price">TSh {{ "%.0f"|format(o['bei'] * o['kiasi']) }}</p>
+            </div>
+        </div>
+    {% else %}<p>Hakuna oda bado.</p>{% endfor %}
+</div>
+{% endblock %}
