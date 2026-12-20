@@ -45,7 +45,7 @@ def init_db():
     con = get_db()
     con.cursor().execute("""
     CREATE TABLE IF NOT EXISTS watumiaji (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        id SERIAL PRIMARY KEY,
         jina TEXT NOT NULL,
         email TEXT UNIQUE NOT NULL,
         simu TEXT,
@@ -57,7 +57,7 @@ def init_db():
         tarehe TEXT NOT NULL
     );
     CREATE TABLE IF NOT EXISTS bidhaa (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        id SERIAL PRIMARY KEY,
         jina TEXT NOT NULL,
         maelezo TEXT,
         bei REAL NOT NULL,
@@ -66,7 +66,7 @@ def init_db():
         tarehe TEXT NOT NULL
     );
     CREATE TABLE IF NOT EXISTS oda (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        id SERIAL PRIMARY KEY,
         mteja_id INTEGER NOT NULL,
         bidhaa_id INTEGER NOT NULL,
         kiasi INTEGER DEFAULT 1,
