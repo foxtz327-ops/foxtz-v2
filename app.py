@@ -131,7 +131,15 @@ def init_db():
         )
     """)
 
-    con.commit(); con.close()
+    con.commit()
+    try:
+        cur.execute("ALTER TABLE watumiaji ADD COLUMN IF NOT EXISTS referral_code TEXT UNIQUE")
+        cur.execute("ALTER TABLE watumiaji ADD COLUMN IF NOT EXISTS referred_by INTEGER")
+        cur.execute("ALTER TABLE watumiaji ADD COLUMN IF NOT EXISTS wallet REAL DEFAULT 0")
+        con.commit()
+    except Exception:
+        pass
+    con.close()
 
 init_db()
 
