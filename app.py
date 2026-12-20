@@ -1,3 +1,5 @@
+import psycopg2
+import psycopg2.extras
 import os, sqlite3, uuid
 from functools import wraps
 from datetime import datetime
