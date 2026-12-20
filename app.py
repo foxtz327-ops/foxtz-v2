@@ -484,6 +484,31 @@ def e403(e): return render_template("403.html"), 403
 @app.errorhandler(404)
 def e404(e): return render_template("404.html"), 404
 
+
+@app.route("/admin/watumiaji")
+@login_required
+@admin_required
+def admin_watumiaji():
+    con = get_db()
+    watumiaji = con.execute(sql("SELECT * FROM watumiaji ORDER BY id DESC")).fetchall()
+    con.close()
+    return render_template("admin_watumiaji.html", watumiaji=watumiaji)
+
+@app.route("/admin/watumiaji/futa/<int:uid>", methods=["POST"])
+@login_required
+@admin_required
+def admin_futa_mtumiaji(uid):
+    if session.get("user_id") == uid:
+        flash("Huwezi kufuta akaunti yako mwenyewe.", "danger")
+        return redirect(url_for("admin_watumiaji"))
+    con = get_db()
+    con.execute(sql("DELETE FROM oda WHERE mteja_id=? OR dereva_id=?"), (uid, uid))
+    con.execute(sql("DELETE FROM bidhaa WHERE muuzaji_id=?"), (uid,))
+    con.execute(sql("DELETE FROM watumiaji WHERE id=?"), (uid,))
+    con.commit(); con.close()
+    flash("Mtumiaji amefutwa kabisa.", "success")
+    return redirect(url_for("admin_watumiaji"))
+
 def tengeneza_admin():
     email = input("Admin email: ").strip().lower()
     siri = input("Password: ")

@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Watumiaji - Admin{% endblock %}{% block content %}
+<h2 style="font-size:1.4rem;font-weight:800;margin-bottom:18px;">Watumiaji Wote</h2>
+<div class="grid">
+    {% for m in watumiaji %}
+        <div class="card">
+            <div class="body">
+                <h3>{{ m['jina'] }}</h3>
+                <p>Role: <b style="color:#facc15;">{{ m['role'] }}</b></p>
+                <p>Email: {{ m['email'] }}</p>
+                <p>Simu: {{ m['simu'] or '—' }}</p>
+                <p>Eneo: {{ m['eneo'] or '—' }}</p>
+                <p>Ameshalipa: {{ 'Ndiyo' if m['ameshalipa'] else 'Hapana' }}</p>
+                <form method="post" action="{{ url_for('admin_futa_mtumiaji', uid=m['id']) }}" onsubmit="return confirm('Futa mtumiaji huyu na data zake zote?');">
+                    <button class="danger">Futa Mtumiaji</button>
+                </form>
+            </div>
+        </div>
+    {% else %}
+        <p>Hakuna watumiaji.</p>
+    {% endfor %}
+</div>
+{% endblock %}
