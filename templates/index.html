@@ -6,6 +6,15 @@
     <p>Chakula na bidhaa mbalimbali kwa bei nafuu.</p>
 </div>
 
+<div style="max-width:700px;margin:25px auto;padding:18px;background:#111827;border:1px solid #f97316;border-radius:16px;">
+    <h2 style="margin:0 0 12px;text-align:center;">🔎 FOX TZ SMART SEARCH</h2>
+    <form method="get" action="{{ url_for('tafuta') }}" style="display:flex;gap:8px;margin:0;padding:0;background:transparent;box-shadow:none;max-width:none;">
+        <input type="search" name="q" placeholder="Tafuta chakula au bidhaa..." required style="flex:1;min-width:0;margin:0;">
+        <button type="submit" style="margin:0;white-space:nowrap;">TAFUTA</button>
+    </form>
+    <p style="text-align:center;color:#cbd5e1;font-size:.8rem;margin:10px 0 0;">Tafuta bidhaa na chakula sehemu moja.</p>
+</div>
+
 <h2 style="font-size:1.3rem;font-weight:800;margin:20px 0 10px;">🍲 Chakula (Mgahawa)</h2>
 <div class="grid">
     {% for b in chakula %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Matokeo ya Utafutaji - FOX TZ{% endblock %}
+{% block content %}
+
+<div class="hero">
+    <h1>FOX TZ <span>SMART SEARCH</span> 🔎</h1>
+    <p>Tafuta bidhaa na chakula sehemu moja.</p>
+    <form method="get" action="{{ url_for('tafuta') }}">
+        <input type="search" name="q" value="{{ q }}" placeholder="Unatafuta nini leo?" required>
+        <button type="submit">TAFUTA</button>
+    </form>
+</div>
+
+<h2 style="font-size:1.3rem;font-weight:800;margin:25px 0 12px;">
+    Matokeo ya: "{{ q }}"
+</h2>
+
+<div class="grid">
+    {% for b in matokeo %}
+        <div class="card" style="position:relative;">
+            <span style="position:absolute;top:12px;left:12px;background:#f97316;color:#111;font-size:.7rem;padding:4px 8px;border-radius:99px;font-weight:700;">
+                {% if b['aina'] == 'chakula' %}🍲 Chakula{% else %}🛍️ Bidhaa{% endif %}
+            </span>
+            <img src="{{ picha_url(b['picha']) }}" onerror="this.src='https://via.placeholder.com/400x300?text=Hakuna+Picha'">
+            <div class="body">
+                <h3>{{ b['jina'] }}</h3>
+                <p style="font-size:.8rem;color:#94a3b8;">Muuza: {{ b['muuzaji'] or 'FOX TZ' }}</p>
+                <p class="price">TSh {{ "%.0f"|format(b['bei']) }}</p>
+                <form method="post" action="{{ url_for('agiza', bidhaa_id=b['id']) }}" style="background:transparent;padding:0;box-shadow:none;max-width:none;">
+                    <input type="hidden" name="kiasi" value="1">
+                    <button type="submit">Agiza Sasa</button>
+                </form>
+                {% if role == 'admin' %}
+                <form method="post" action="{{ url_for('admin_futa_bidhaa', bidhaa_id=b['id']) }}" onsubmit="return confirm('Futa bidhaa hii?');" style="background:transparent;padding:0;box-shadow:none;max-width:none;">
+                    <button class="danger" style="margin-top:6px;">Futa (Admin)</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    {% else %}
+        <p>Hakuna matokeo yaliyopatikana. Jaribu jina jingine.</p>
+    {% endfor %}
+</div>
+
+{% endblock %}

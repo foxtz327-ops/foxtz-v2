@@ -3,28 +3,7 @@
 {% block content %}
 <h2 style="font-size:1.4rem;font-weight:800;margin-bottom:12px;">Soko la FOX TZ</h2>
 
-<h2 style="font-size:1.3rem;font-weight:800;margin:20px 0 10px;">🍲 Chakula (Mgahawa)</h2>
-<div class="grid">
-    {% for b in chakula %}
-        <div class="card" style="position:relative;">
-            <span style="position:absolute;top:12px;left:12px;background:#f97316;color:#111;font-size:.7rem;padding:4px 8px;border-radius:99px;font-weight:700;">🍲 Chakula</span>
-            <img src="{{ picha_url(b['picha']) }}" onerror="this.src='https://via.placeholder.com/400x300?text=Hakuna+Picha'">
-            <div class="body">
-                <h3>{{ b['jina'] }}</h3>
-                <p style="font-size:.8rem;color:#94a3b8;">Muuza: {{ b['muuzaji'] or 'FOX TZ' }}</p>
-                <p class="price">TSh {{ "%.0f"|format(b['bei']) }}</p>
-                <form method="post" action="{{ url_for('agiza', bidhaa_id=b['id']) }}" style="background:transparent;padding:0;box-shadow:none;max-width:none;">
-                    <input type="hidden" name="kiasi" value="1">
-                    <button type="submit">Agiza Sasa</button>
-                </form>
-            </div>
-        </div>
-    {% else %}
-        <p>Hakuna chakula bado.</p>
-    {% endfor %}
-</div>
-
-<h2 style="font-size:1.3rem;font-weight:800;margin:30px 0 10px;">🛍️ Bidhaa Nyingine</h2>
+<h2 style="font-size:1.3rem;font-weight:800;margin:30px 0 10px;">🛍️ Bidhaa</h2>
 <div class="grid">
     {% for b in bidhaa %}
         <div class="card" style="position:relative;">

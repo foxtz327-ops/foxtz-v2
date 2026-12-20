@@ -5,8 +5,12 @@ from flask import Flask, render_template, request, redirect, url_for, session, f
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 import cloudinary, cloudinary.uploader
-import psycopg2
-import psycopg2.extras
+try:
+    import psycopg2
+    import psycopg2.extras
+except ImportError:
+    psycopg2 = None
+
 import sqlite3
 
 app = Flask(__name__)
@@ -38,7 +42,7 @@ BEI_USAJILI = {
 }
 
 def is_pg():
-    return bool(DATABASE_URL)
+    return bool(DATABASE_URL and psycopg2 is not None)
 
 def get_db():
     if is_pg():
@@ -92,6 +96,22 @@ def init_db():
             muuzaji_id INTEGER, dereva_id INTEGER, tarehe TEXT NOT NULL
         );
         """)
+    # Ongeza aina ya bidhaa bila kufuta taarifa za zamani
+    if is_pg():
+        cur.execute("ALTER TABLE bidhaa ADD COLUMN IF NOT EXISTS aina TEXT DEFAULT 'bidhaa'")
+    else:
+        columns = [row[1] for row in cur.execute("PRAGMA table_info(bidhaa)").fetchall()]
+        if "aina" not in columns:
+            cur.execute("ALTER TABLE bidhaa ADD COLUMN aina TEXT DEFAULT 'bidhaa'")
+
+    # Tambua chakula cha zamani kwa kutumia akaunti ya muuzaji
+    cur.execute("""
+        UPDATE bidhaa SET aina='chakula'
+        WHERE muuzaji_id IN (
+            SELECT id FROM watumiaji WHERE role='muuzaji'
+        )
+    """)
+
     con.commit(); con.close()
 
 init_db()
@@ -168,8 +188,8 @@ def inject_globals():
 @app.route("/")
 def index():
     con = get_db()
-    chakula = con.execute(sql("SELECT b.*, w.jina AS muuzaji FROM bidhaa b JOIN watumiaji w ON b.muuzaji_id=w.id WHERE w.role='muuzaji' ORDER BY b.id DESC")).fetchall()
-    bidhaa = con.execute(sql("SELECT b.*, w.jina AS muuzaji FROM bidhaa b LEFT JOIN watumiaji w ON b.muuzaji_id=w.id WHERE w.role!='muuzaji' OR w.role IS NULL ORDER BY b.id DESC")).fetchall()
+    chakula = con.execute(sql("SELECT b.*, w.jina AS muuzaji FROM bidhaa b JOIN watumiaji w ON b.muuzaji_id=w.id WHERE b.aina='chakula' ORDER BY b.id DESC")).fetchall()
+    bidhaa = con.execute(sql("SELECT b.*, w.jina AS muuzaji FROM bidhaa b LEFT JOIN watumiaji w ON b.muuzaji_id=w.id WHERE b.aina='bidhaa' ORDER BY b.id DESC")).fetchall()
     con.close()
     return render_template("index.html", chakula=chakula, bidhaa=bidhaa)
 
@@ -178,10 +198,34 @@ def bidhaa_list():
     q = request.args.get("q", "").strip()
     con = get_db()
     like = f"%{q}%" if q else "%"
-    chakula = con.execute(sql("SELECT b.*, w.jina AS muuzaji FROM bidhaa b JOIN watumiaji w ON b.muuzaji_id=w.id WHERE w.role='muuzaji' AND b.jina LIKE ? ORDER BY b.id DESC"), (like,)).fetchall()
-    bidhaa = con.execute(sql("SELECT b.*, w.jina AS muuzaji FROM bidhaa b LEFT JOIN watumiaji w ON b.muuzaji_id=w.id WHERE (w.role!='muuzaji' OR w.role IS NULL) AND b.jina LIKE ? ORDER BY b.id DESC"), (like,)).fetchall()
+    bidhaa = con.execute(sql("SELECT b.*, w.jina AS muuzaji FROM bidhaa b LEFT JOIN watumiaji w ON b.muuzaji_id=w.id WHERE b.aina='bidhaa' AND b.jina LIKE ? ORDER BY b.id DESC"), (like,)).fetchall()
     con.close()
-    return render_template("bidhaa.html", chakula=chakula, bidhaa=bidhaa, q=q)
+    return render_template("bidhaa.html", bidhaa=bidhaa, q=q)
+
+@app.route("/chakula")
+def chakula_list():
+    q = request.args.get("q", "").strip()
+    con = get_db()
+    like = f"%{q}%" if q else "%"
+    chakula = con.execute(sql("SELECT b.*, w.jina AS muuzaji FROM bidhaa b LEFT JOIN watumiaji w ON b.muuzaji_id=w.id WHERE b.aina='chakula' AND b.jina LIKE ? ORDER BY b.id DESC"), (like,)).fetchall()
+    con.close()
+    return render_template("chakula.html", chakula=chakula, q=q)
+
+@app.route("/tafuta")
+def tafuta():
+    q = request.args.get("q", "").strip()
+    con = get_db()
+    like = f"%{q}%"
+    matokeo = con.execute(sql("""
+        SELECT b.*, w.jina AS muuzaji
+        FROM bidhaa b
+        LEFT JOIN watumiaji w ON b.muuzaji_id=w.id
+        WHERE b.jina LIKE ? OR b.maelezo LIKE ?
+        ORDER BY b.id DESC
+    """), (like, like)).fetchall()
+    con.close()
+    return render_template("tafuta.html", matokeo=matokeo, q=q)
+
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
@@ -271,19 +315,22 @@ def admin_malipo():
     return render_template("admin_malipo.html", walioomba=walioomba)
 
 @app.route("/admin/malipo/thibitisha/<int:uid>", methods=["POST"])
-@login_required @admin_required
+@login_required
+@admin_required
 def admin_thibitisha(uid):
     con = get_db(); con.execute(sql("UPDATE watumiaji SET ameshalipa=1 WHERE id=?"), (uid,)); con.commit(); con.close()
     flash("Malipo yamethibitishwa.", "success"); return redirect(url_for("admin_malipo"))
 
 @app.route("/admin/malipo/kataa/<int:uid>", methods=["POST"])
-@login_required @admin_required
+@login_required
+@admin_required
 def admin_kataa(uid):
     con = get_db(); con.execute(sql("UPDATE watumiaji SET kumbukumbu=NULL WHERE id=?"), (uid,)); con.commit(); con.close()
     flash("Ombi limekataliwa.", "success"); return redirect(url_for("admin_malipo"))
 
 @app.route("/admin/oda")
-@login_required @admin_required
+@login_required
+@admin_required
 def admin_oda():
     con = get_db()
     oda = con.execute(sql("""
@@ -296,7 +343,8 @@ def admin_oda():
     return render_template("admin_oda.html", oda=oda, jumla=jumla)
 
 @app.route("/muuzaji/bidhaa", methods=["GET", "POST"])
-@login_required @muuzaji_required
+@login_required
+@muuzaji_required
 def muuzaji_bidhaa():
     con = get_db()
     if request.method == "POST":
@@ -306,8 +354,9 @@ def muuzaji_bidhaa():
         except ValueError: flash("Bei si sahihi.", "danger"); return redirect(url_for("muuzaji_bidhaa"))
         try: picha = hifadhi_picha(request.files.get("picha"))
         except Exception as e: flash("Picha imeshindwa: " + str(e)[:200], "danger"); return redirect(url_for("muuzaji_bidhaa"))
-        con.execute(sql("INSERT INTO bidhaa (jina,maelezo,bei,picha,muuzaji_id,tarehe) VALUES (?,?,?,?,?,?)"),
-                    (jina, maelezo, bei, picha, session["user_id"], datetime.now().isoformat()))
+        aina = "chakula" if session.get("role") == "muuzaji" else "bidhaa"
+        con.execute(sql("INSERT INTO bidhaa (jina,maelezo,bei,picha,muuzaji_id,tarehe,aina) VALUES (?,?,?,?,?,?,?)"),
+                    (jina, maelezo, bei, picha, session["user_id"], datetime.now().isoformat(), aina))
         con.commit(); con.close()
         flash("Bidhaa imeongezwa.", "success"); return redirect(url_for("muuzaji_bidhaa"))
     bidhaa = con.execute(sql("SELECT * FROM bidhaa WHERE muuzaji_id=? ORDER BY id DESC"), (session["user_id"],)).fetchall()
@@ -315,13 +364,15 @@ def muuzaji_bidhaa():
     return render_template("muuzaji_bidhaa.html", bidhaa=bidhaa)
 
 @app.route("/muuzaji/bidhaa/futa/<int:bidhaa_id>", methods=["POST"])
-@login_required @muuzaji_required
+@login_required
+@muuzaji_required
 def muuzaji_futa_bidhaa(bidhaa_id):
     con = get_db(); con.execute(sql("DELETE FROM bidhaa WHERE id=? AND muuzaji_id=?"), (bidhaa_id, session["user_id"])); con.commit(); con.close()
     flash("Bidhaa imefutwa.", "success"); return redirect(url_for("muuzaji_bidhaa"))
 
 @app.route("/admin/bidhaa/futa/<int:bidhaa_id>", methods=["POST"])
-@login_required @admin_required
+@login_required
+@admin_required
 def admin_futa_bidhaa(bidhaa_id):
     con = get_db(); con.execute(sql("DELETE FROM bidhaa WHERE id=?"), (bidhaa_id,)); con.commit(); con.close()
     flash("Bidhaa imefutwa na Admin.", "success"); return redirect(url_for("bidhaa_list"))
@@ -358,7 +409,8 @@ def oda_zangu():
     return render_template("oda_zangu.html", oda=oda)
 
 @app.route("/muuzaji/oda")
-@login_required @muuzaji_required
+@login_required
+@muuzaji_required
 def muuzaji_oda():
     con = get_db()
     oda = con.execute(sql("""
@@ -370,7 +422,8 @@ def muuzaji_oda():
     return render_template("muuzaji_oda.html", oda=oda)
 
 @app.route("/muuzaji/oda/tayari/<int:oda_id>", methods=["POST"])
-@login_required @muuzaji_required
+@login_required
+@muuzaji_required
 def muuzaji_tayari(oda_id):
     con = get_db()
     con.execute(sql("UPDATE oda SET hali='tayari' WHERE id=? AND muuzaji_id=? AND hali='mpya'"), (oda_id, session["user_id"]))
@@ -379,7 +432,8 @@ def muuzaji_tayari(oda_id):
     return redirect(url_for("muuzaji_oda"))
 
 @app.route("/dereva/oda")
-@login_required @dereva_required
+@login_required
+@dereva_required
 def dereva_oda():
     con = get_db()
     oda = con.execute(sql("""
@@ -392,13 +446,15 @@ def dereva_oda():
     return render_template("dereva_oda.html", oda=oda)
 
 @app.route("/dereva/chukua/<int:oda_id>", methods=["POST"])
-@login_required @dereva_required
+@login_required
+@dereva_required
 def dereva_chukua(oda_id):
     con = get_db(); con.execute(sql("UPDATE oda SET dereva_id=?, hali='inasafirishwa' WHERE id=? AND hali='tayari'"), (session["user_id"], oda_id)); con.commit(); con.close()
     flash("Umepokea oda.", "success"); return redirect(url_for("dereva_oda"))
 
 @app.route("/dereva/kamilisha/<int:oda_id>", methods=["POST"])
-@login_required @dereva_required
+@login_required
+@dereva_required
 def dereva_kamilisha(oda_id):
     con = get_db(); con.execute(sql("UPDATE oda SET hali='imekamilika' WHERE id=? AND dereva_id=?"), (oda_id, session["user_id"])); con.commit(); con.close()
     flash("Oda imekamilika na malipo yamepokelewa.", "success"); return redirect(url_for("dereva_oda"))

@@ -9,7 +9,8 @@
         * { box-sizing:border-box; margin:0; padding:0; }
         body { font-family:system-ui,sans-serif; background:radial-gradient(circle at top left,#1e293b,#0f172a 60%); color:var(--text); padding-bottom:80px; }
         nav { position:sticky; top:0; z-index:50; backdrop-filter:blur(14px); background:rgba(15,23,42,0.85); border-bottom:1px solid var(--border); padding:14px 20px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
-        nav .brand { font-size:1.3rem; font-weight:800; background:linear-gradient(90deg,#f97316,#facc15); -webkit-background-clip:text; -webkit-text-fill-color:transparent; text-decoration:none; }
+        nav .brand { display:flex; align-items:center; text-decoration:none; flex-shrink:0; }
+        nav .brand img { width:105px; height:52px; object-fit:contain; display:block; }
         nav a { color:var(--text); text-decoration:none; font-size:.92rem; }
         nav .spacer { flex:1; }
         .pill { background:var(--card); border:1px solid var(--border); padding:6px 12px; border-radius:99px; font-size:.8rem; }
@@ -34,12 +35,31 @@
         button.danger { background:#dc2626; color:#fff; }
         .bottom-nav { position:fixed; bottom:0; left:0; right:0; display:flex; justify-content:space-around; background:rgba(15,23,42,0.9); border-top:1px solid var(--border); padding:10px 0; }
         .bottom-nav a { color:var(--muted); text-decoration:none; font-size:.72rem; text-align:center; display:flex; flex-direction:column; gap:3px; }
+
+        @media (max-width:600px) {
+            nav {
+                flex-wrap:nowrap;
+                gap:9px;
+                padding:10px 12px;
+                overflow-x:auto;
+            }
+            nav .brand img {
+                width:76px;
+                height:42px;
+            }
+            nav a {
+                font-size:.78rem;
+                white-space:nowrap;
+            }
+        }
+
     </style>
 </head>
 <body>
     <nav>
-        <a class="brand" href="{{ url_for('index') }}">FOX TZ</a>
+        <a class="brand" href="{{ url_for('index') }}"><img src="{{ url_for('static', filename='fox_tz_logo.png') }}" alt="FOX TZ"></a>
         <a href="{{ url_for('bidhaa_list') }}">Bidhaa</a>
+        <a href="{{ url_for('chakula_list') }}">🍲 Chakula</a>
         {% if jina_la_mtumiaji %}
             <span class="spacer"></span>
             <span class="pill">👤 {{ jina_la_mtumiaji }} ({{ role }})</span>
@@ -73,6 +93,7 @@
     <div class="bottom-nav">
         <a href="{{ url_for('index') }}">🏠<span>Nyumbani</span></a>
         <a href="{{ url_for('bidhaa_list') }}">🛍️<span>Bidhaa</span></a>
+        <a href="{{ url_for('chakula_list') }}">🍲<span>Chakula</span></a>
         {% if role == 'admin' %}<a href="{{ url_for('admin_malipo') }}">💰<span>Malipo</span></a>{% endif %}
         {% if jina_la_mtumiaji %}<a href="{{ url_for('logout') }}">🚪<span>Toka</span></a>{% else %}<a href="{{ url_for('login') }}">🔑<span>Ingia</span></a>{% endif %}
     </div>
