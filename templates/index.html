@@ -14,8 +14,7 @@
     <h2 style="font-size:1.3rem;font-weight:800;">🍲 Chakula (Mgahawa)</h2>
 </div>
 <div class="grid">
-    {% set chakula = bidhaa | selectattr('aina', 'equalto', 'muuzaji') | list %}
-    {% for b in chakula %}
+    {% for b in bidhaa if b['aina'] == 'muuzaji' %}
         <div class="card" style="position:relative;">
             <span style="position:absolute;top:12px;left:12px;background:#f97316;color:#111;font-size:.7rem;padding:4px 8px;border-radius:99px;font-weight:700;">🍲 Chakula</span>
             <img src="{{ picha_url(b['picha']) }}" onerror="this.src='https://via.placeholder.com/400x300?text=Hakuna+Picha'">
@@ -38,8 +37,7 @@
     <h2 style="font-size:1.3rem;font-weight:800;">🛍️ Bidhaa Nyingine</h2>
 </div>
 <div class="grid">
-    {% set bidhaa_nyingine = bidhaa | rejectattr('aina', 'equalto', 'muuzaji') | list %}
-    {% for b in bidhaa_nyingine %}
+    {% for b in bidhaa if b['aina'] != 'muuzaji' %}
         <div class="card" style="position:relative;">
             <span style="position:absolute;top:12px;left:12px;background:#f97316;color:#111;font-size:.7rem;padding:4px 8px;border-radius:99px;font-weight:700;">🛍️ Bidhaa</span>
             <img src="{{ picha_url(b['picha']) }}" onerror="this.src='https://via.placeholder.com/400x300?text=Hakuna+Picha'">
