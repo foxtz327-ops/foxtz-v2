@@ -1,32 +1,40 @@
 {% extends "base.html" %}{% block title %}Jisajili{% endblock %}{% block content %}
 <h2 style="font-size:1.4rem;font-weight:800;margin-bottom:18px;">Jisajili</h2>
-<form class="glass" method="post"><input type="hidden" name="ref" value="{{ request.args.get('ref','') }}">
+{% if request.args.get("ref") %}
+<div class="flash success">🎁 Umealikwa na rafiki! Jisajili kama Mfanyabiashara.</div>
+{% endif %}
+<form class="glass" method="post">
+    <input type="hidden" name="ref" value="{{ request.args.get('ref','') }}">
     <label>Jina kamili</label>
     <input type="text" name="jina" required>
     <label>Barua pepe</label>
     <input type="email" name="email" required>
     <label>Namba ya simu</label>
     <input type="text" name="simu" placeholder="07XXXXXXXX" required>
-    <label>Eneo / Kata (kwa ajili ya dereva)</label>
-    <input type="text" name="eneo" placeholder="Mfano: Kinondoni, Mwenge" required>
+    <label>Eneo / Kata</label>
+    <input type="text" name="eneo" placeholder="Mfano: Kinondoni" required>
     <label>Neno la siri</label>
     <input type="password" name="siri" minlength="6" required>
-    <label style="margin-top:16px;">Chagua Aina ya Akaunti:</label>
-    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;">
+    <label>Chagua Aina ya Akaunti:</label>
+    {% if request.args.get("ref") %}
+        <input type="hidden" name="role" value="mfanyabiashara">
+        <div style="background:rgba(255,255,255,0.05);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);margin-bottom:10px;">
+            🛍️ Mfanyabiashara <b style="color:#facc15;">(15,000 TSh)</b>
+        </div>
+    {% else %}
         <label style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.05);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);cursor:pointer;margin:0;">
             <input type="radio" name="role" value="mteja" checked style="width:auto;">
             <span>🛒 Mteja <b style="color:#22c55e;">(Bure - 0 TSh)</b></span>
         </label>
-
         <label style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.05);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);cursor:pointer;margin:0;">
             <input type="radio" name="role" value="mfanyabiashara" style="width:auto;">
-            <span>🛍️ Mfanyabiashara (Bidhaa Nyingine) <b style="color:#facc15;">(15,000 TSh)</b></span>
+            <span>🛍️ Mfanyabiashara <b style="color:#facc15;">(15,000 TSh)</b></span>
         </label>
         <label style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.05);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);cursor:pointer;margin:0;">
             <input type="radio" name="role" value="dereva" style="width:auto;">
             <span>🏍️ Dereva <b style="color:#facc15;">(10,000 TSh)</b></span>
         </label>
-    </div>
+    {% endif %}
     <button type="submit">Jisajili</button>
 </form>
 <p style="margin-top:14px;color:#94a3b8;">Tayari una akaunti? <a href="{{ url_for('login') }}" style="color:#f97316;">Ingia</a></p>
