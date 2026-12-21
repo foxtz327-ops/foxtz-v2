@@ -1,5 +1,6 @@
 {% extends "base.html" %}{% block title %}Bidhaa Zangu{% endblock %}{% block content %}
-<h2 style="font-size:1.4rem;font-weight:800;margin-bottom:18px;">Ongeza Bidhaa / Chakula</h2>
+<h2 style="font-size:1.4rem;font-weight:800;margin-bottom:18px;">Ongeza Bidhaa</h2>
+
 <form class="glass" method="post" enctype="multipart/form-data">
     <label>Jina</label>
     <input type="text" name="jina" required>
@@ -17,4 +18,22 @@
     <input type="file" name="picha4" accept="image/*">
     <button type="submit">Hifadhi</button>
 </form>
+
+<h2 style="font-size:1.2rem;font-weight:800;margin:24px 0 12px;">Bidhaa Zangu</h2>
+<div class="grid">
+    {% for b in bidhaa %}
+        <div class="card">
+            <img src="{{ picha_url(b['picha']) }}" onerror="this.src='https://via.placeholder.com/400x300?text=Hakuna+Picha'">
+            <div class="body">
+                <h3>{{ b['jina'] }}</h3>
+                <p class="price">TSh {{ "%.0f"|format(b['bei']) }}</p>
+                <form method="post" action="{{ url_for('muuzaji_futa_bidhaa', bidhaa_id=b['id']) }}" onsubmit="return confirm('Futa bidhaa hii?');" style="background:transparent;padding:0;box-shadow:none;max-width:none;">
+                    <button class="danger">Futa</button>
+                </form>
+            </div>
+        </div>
+    {% else %}
+        <p>Huna bidhaa bado.</p>
+    {% endfor %}
+</div>
 {% endblock %}
