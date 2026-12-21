@@ -11,16 +11,26 @@
 .fx-banner h2{font-size:18px}
 .fx-banner p{font-size:12px;opacity:.9;margin:4px 0 10px}
 .fx-sec{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.fx-sec h3{font-size:16px;font-weight:800;color:#0a0f1e}
+.fx-sec h3{font-size:16px;font-weight:800;color:#fff}
 .fx-sec a{color:#ff7a00;text-decoration:none;font-size:13px;font-weight:700}
 .fx-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.fx-p{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.fx-p img{width:100%;height:130px;object-fit:cover;display:block}
+.fx-p{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);color:#000}
+.fx-p img{width:100%;height:130px;object-fit:cover;display:block;cursor:pointer}
 .fx-p-body{padding:10px}
-.fx-p-body h4{font-size:13px;line-height:1.3;height:34px;overflow:hidden;color:#0a0f1e}
+.fx-p-body h4{font-size:13px;line-height:1.3;height:34px;overflow:hidden}
 .fx-price{color:#ff7a00;font-weight:900;font-size:15px;margin-top:6px}
 .fx-add{background:#ff7a00;color:#fff;border:0;width:100%;padding:9px;border-radius:10px;font-weight:700;font-size:12px;margin-top:8px;cursor:pointer}
-.fx-sec h3, .fx-sec { color: #fff !important; }
+.popup{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:999;display:none;align-items:flex-end;justify-content:center}
+.popup.show{display:flex}
+.pop-box{background:#fff;width:100%;max-width:480px;border-radius:22px 22px 0 0;color:#000;max-height:92vh;overflow-y:auto;padding-bottom:20px}
+.pop-box img{width:100%;height:260px;object-fit:cover}
+.pop-body{padding:16px}
+.pop-body h2{font-size:20px}
+.pop-body .price{font-size:22px;margin:8px 0}
+.qty{display:flex;align-items:center;gap:14px;margin:12px 0}
+.qty button{width:32px;height:32px;border-radius:50%;border:1px solid #ddd;background:#fff;font-size:18px;cursor:pointer}
+.pop-btn{width:100%;padding:15px;border:0;border-radius:14px;background:#ff7a00;color:#fff;font-weight:800;font-size:16px;margin-top:10px;cursor:pointer}
+.close{float:right;font-size:22px;cursor:pointer}
 </style>
 
 <div class="fx-top">
@@ -46,18 +56,61 @@
 <div class="fx-grid">
   {% for b in bidhaa %}
     <div class="fx-p">
-      <img src="{{ picha_url(b['picha']) }}" onerror="this.src='https://via.placeholder.com/400x300?text=Hakuna+Picha'">
+      <img src="{{ picha_url(b['picha']) }}"
+           onclick="openPop('{{ b['jina']|e }}', 'TSh {{ "%.0f"|format(b['bei']) }}', '{{ picha_url(b['picha']) }}', {{ b['id'] }})"
+           onerror="this.src='https://via.placeholder.com/400x300?text=Hakuna+Picha'">
       <div class="fx-p-body">
         <h4>{{ b['jina'] }}</h4>
         <div class="fx-price">TSh {{ "%.0f"|format(b['bei']) }}</div>
-        <form method="post" action="{{ url_for('agiza', bidhaa_id=b['id']) }}">
-          <input type="hidden" name="kiasi" value="1">
-          <button class="fx-add" type="submit">Agiza Sasa</button>
-        </form>
+        <button class="fx-add" onclick="openPop('{{ b['jina']|e }}', 'TSh {{ "%.0f"|format(b['bei']) }}', '{{ picha_url(b['picha']) }}', {{ b['id'] }})">Agiza Sasa</button>
       </div>
     </div>
   {% else %}
     <p>Hakuna bidhaa bado.</p>
   {% endfor %}
 </div>
+
+<!-- POPUP -->
+<div class="popup" id="popup" onclick="if(event.target==this) closePop()">
+  <div class="pop-box">
+    <img id="popImg" src="">
+    <div class="pop-body">
+      <span class="close" onclick="closePop()">✕</span>
+      <h2 id="popName"></h2>
+      <p style="color:#64748b;font-size:13px">⭐ 4.8 | Igunga Mjini</p>
+      <div class="price" id="popPrice"></div>
+      <p style="font-size:14px;line-height:1.6;color:#334155">Bidhaa bora, bei nafuu. Inapatikana Igunga Mjini. Delivery bure kwa oda zaidi ya 50,000.</p>
+      <div class="qty">
+        <span>Idadi:</span>
+        <button type="button" onclick="qty(-1)">-</button>
+        <b id="qtyNum">1</b>
+        <button type="button" onclick="qty(1)">+</button>
+      </div>
+      <form method="post" id="agizaForm">
+        <input type="hidden" name="kiasi" id="kiasiInput" value="1">
+        <button class="pop-btn" type="submit">Agiza Sasa</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+let curQty=1, curId=0;
+function openPop(name, price, img, id){
+  curId=id; curQty=1;
+  document.getElementById('popImg').src=img;
+  document.getElementById('popName').innerText=name;
+  document.getElementById('popPrice').innerText=price;
+  document.getElementById('qtyNum').innerText=1;
+  document.getElementById('kiasiInput').value=1;
+  document.getElementById('agizaForm').action='/agiza/'+id;
+  document.getElementById('popup').classList.add('show');
+}
+function closePop(){ document.getElementById('popup').classList.remove('show'); }
+function qty(x){
+  curQty=Math.max(1, curQty+x);
+  document.getElementById('qtyNum').innerText=curQty;
+  document.getElementById('kiasiInput').value=curQty;
+}
+</script>
 {% endblock %}
