@@ -1,44 +1,20 @@
 {% extends "base.html" %}{% block title %}Bidhaa Zangu{% endblock %}{% block content %}
 <h2 style="font-size:1.4rem;font-weight:800;margin-bottom:18px;">Ongeza Bidhaa / Chakula</h2>
-
 <form class="glass" method="post" enctype="multipart/form-data">
-    <label>Aina ya kitu:</label>
-    <select name="aina" required style="width:100%;padding:12px;border-radius:10px;background:rgba(255,255,255,0.05);color:#fff;border:1px solid rgba(255,255,255,0.2);">
-        <option value="bidhaa">🛍️ Bidhaa (Nguo, Viatu, n.k.)</option>
-        <option value="chakula">🍲 Chakula (Mgahawa)</option>
-    </select>
-
     <label>Jina</label>
     <input type="text" name="jina" required>
-
     <label>Maelezo</label>
     <textarea name="maelezo" rows="2"></textarea>
-
     <label>Bei (TSh)</label>
     <input type="number" name="bei" step="0.01" min="0" required>
-
-    <label>Picha</label>
+    <label>Picha kuu</label>
     <input type="file" name="picha" accept="image/*" required>
-
+    <label>Picha ya 2 (hiari)</label>
+    <input type="file" name="picha2" accept="image/*">
+    <label>Picha ya 3 (hiari)</label>
+    <input type="file" name="picha3" accept="image/*">
+    <label>Picha ya 4 (hiari)</label>
+    <input type="file" name="picha4" accept="image/*">
     <button type="submit">Hifadhi</button>
 </form>
-
-<h2 style="font-size:1.2rem;font-weight:800;margin:24px 0 12px;">Bidhaa/Chakula Vilivyopo</h2>
-<div class="grid">
-    {% for b in bidhaa %}
-        <div class="card">
-            <img src="{{ picha_url(b['picha']) }}" onerror="this.src='https://via.placeholder.com/400x300?text=Hakuna+Picha'">
-            <div class="body">
-                <h3>{{ b['jina'] }}</h3>
-                <p style="font-size:.8rem;color:#facc15;">{{ b['aina'] or 'bidhaa' }}</p>
-                <p class="price">TSh {{ "%.0f"|format(b['bei']) }}</p>
-                <form method="post" action="{{ url_for('muuzaji_futa_bidhaa', bidhaa_id=b['id']) }}" onsubmit="return confirm('Futa?');" style="background:transparent;padding:0;box-shadow:none;max-width:none;">
-                    <button class="danger">Futa</button>
-                </form>
-            </div>
-        </div>
-    {% else %}
-        <p>Huna bidhaa bado.</p>
-    {% endfor %}
-</div>
 {% endblock %}

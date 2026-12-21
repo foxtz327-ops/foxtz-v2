@@ -392,11 +392,17 @@ def muuzaji_bidhaa():
         maelezo = request.form.get("maelezo", "").strip()
         try: bei = float(request.form.get("bei", "0"))
         except ValueError: flash("Bei si sahihi.", "danger"); return redirect(url_for("muuzaji_bidhaa"))
-        try: picha = hifadhi_picha(request.files.get("picha"))
-        except Exception as e: flash("Picha imeshindwa: " + str(e)[:200], "danger"); return redirect(url_for("muuzaji_bidhaa"))
+        try:
+            picha = hifadhi_picha(request.files.get("picha"))
+            p2 = hifadhi_picha(request.files.get("picha2")) or ""
+            p3 = hifadhi_picha(request.files.get("picha3")) or ""
+            p4 = hifadhi_picha(request.files.get("picha4")) or ""
+            picha_nyingine = ",".join([x for x in [p2, p3, p4] if x])
+        except Exception as e:
+            flash("Picha imeshindwa: " + str(e)[:200], "danger"); return redirect(url_for("muuzaji_bidhaa"))
         aina = "chakula" if session.get("role") == "muuzaji" else "bidhaa"
-        con.execute(sql("INSERT INTO bidhaa (jina,maelezo,bei,picha,muuzaji_id,tarehe,aina) VALUES (?,?,?,?,?,?,?)"),
-                    (jina, maelezo, bei, picha, session["user_id"], datetime.now().isoformat(), aina))
+        con.execute(sql("INSERT INTO bidhaa (jina,maelezo,bei,picha,picha_nyingine,muuzaji_id,tarehe,aina) VALUES (?,?,?,?,?,?,?,?)"),
+                    (jina, maelezo, bei, picha, picha_nyingine, session["user_id"], datetime.now().isoformat(), aina))
         con.commit(); con.close()
         flash("Bidhaa imeongezwa.", "success"); return redirect(url_for("muuzaji_bidhaa"))
     bidhaa = con.execute(sql("SELECT * FROM bidhaa WHERE muuzaji_id=? ORDER BY id DESC"), (session["user_id"],)).fetchall()
