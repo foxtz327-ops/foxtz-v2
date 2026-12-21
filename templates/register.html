@@ -1,101 +1,159 @@
-{% extends "base.html" %}{% block title %}Jisajili{% endblock %}{% block content %}
-<h2 style="font-size:1.4rem;font-weight:800;margin-bottom:18px;">Jisajili</h2>
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FOX TZ - Jisajili</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f1f5f9;padding-bottom:90px}
+.top{background:#0b2a4a;color:#fff;padding:22px 18px 28px;border-radius:0 0 22px 22px;text-align:center}
+.top .logo{font-size:28px;font-weight:900;letter-spacing:1px}
+.top .logo span{color:#ff7a00}
+.top h1{font-size:22px;margin-top:12px}
+.top p{font-size:13px;opacity:.8;margin-top:4px}
+.card{background:#fff;margin:-10px 16px 0;padding:20px;border-radius:18px;box-shadow:0 8px 25px rgba(0,0,0,.08)}
+label{font-size:13px;font-weight:700;color:#334155;display:block;margin:14px 0 6px}
+input{width:100%;padding:13px;border:1.5px solid #e2e8f0;border-radius:12px;font-size:14px;outline:none;background:#f8fafc}
+input:focus{border-color:#ff7a00;background:#fff}
+.pw-wrap{position:relative}
+.pw-wrap span{position:absolute;right:12px;top:13px;cursor:pointer;font-size:18px}
+canvas{width:100%;height:60px;display:block}
+#msg{font-size:13px;font-weight:700;margin-top:-4px}
+.rules{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.rules i{font-style:normal;font-size:11px;background:#f1f5f9;padding:5px 9px;border-radius:20px;color:#94a3b8}
+.rules i.ok{background:#dcfce7;color:#16a34a}
+.types{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px}
+.type{border:1.5px solid #e2e8f0;border-radius:12px;padding:12px 5px;text-align:center;cursor:pointer;font-size:12px}
+.type b{display:block;font-size:13px}
+.type small{color:#64748b}
+.type.active{border-color:#ff7a00;background:#fff7ed}
+.type.active b{color:#ff7a00}
+.btn{width:100%;padding:16px;border:0;border-radius:14px;background:#ff7a00;color:#fff;font-size:17px;font-weight:800;margin-top:20px;cursor:pointer}
+.btn.done{background:#22c55e}
+.login{text-align:center;font-size:13px;margin-top:12px;color:#64748b}
+.login a{color:#ff7a00;text-decoration:none;font-weight:700}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #eee;font-size:12px;color:#64748b}
+.nav b{color:#0b2a4a;display:block;text-align:center}
+.flash{padding:10px 14px;border-radius:10px;margin-bottom:12px;font-size:13px;font-weight:700}
+.flash.success{background:#dcfce7;color:#166534}
+.flash.danger{background:#fee2e2;color:#991b1b}
+</style>
+</head>
+<body>
+
+<div class="top">
+<div class="logo">FOX <span>TZ</span></div>
+<h1>Jisajili</h1>
+<p>Tengeneza akaunti yako mpya</p>
+</div>
+
+<div class="card">
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, m in messages %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+{% endwith %}
 
 {% if request.args.get("ref") %}
 <div class="flash success">🎁 Umealikwa na rafiki! Jisajili kama Mfanyabiashara.</div>
 {% endif %}
 
-<form class="glass" method="post">
-    <input type="hidden" name="ref" value="{{ request.args.get('ref','') }}">
+<form method="post">
+  <input type="hidden" name="ref" value="{{ request.args.get('ref','') }}">
 
-    <label>Jina kamili</label>
-    <input type="text" name="jina" required>
+  <label>Jina kamili</label>
+  <input name="jina" placeholder="Mf: Amani Juma" required>
 
-    <label>Barua pepe</label>
-    <input type="email" name="email" required>
+  <label>Barua pepe</label>
+  <input type="email" name="email" placeholder="Mf: amani@gmail.com" required>
 
-    <label>Namba ya simu</label>
-    <input type="text" name="simu" placeholder="07XXXXXXXX" required>
+  <label>Namba ya simu</label>
+  <input name="simu" placeholder="Mf: 0754000000" required>
 
-    <label>Eneo / Kata</label>
-    <input type="text" name="eneo" placeholder="Mfano: Kinondoni" required>
+  <label>Eneo / Kata</label>
+  <input name="eneo" placeholder="Mf: Kinondoni" required>
 
-    <label>Neno la siri</label>
-    <input id="pw" type="password" name="siri" minlength="6" required>
-    <canvas id="wire" width="600" height="100" style="width:100%;height:70px;margin-top:8px;"></canvas>
-    <div style="display:flex;gap:8px;font-size:12px;color:#94a3b8;">
-        <i id="r1">8+ chars</i><i id="r2">Namba</i><i id="r3">Alama</i><i id="r4">Herufi kubwa</i>
+  <label>Neno la siri</label>
+  <div class="pw-wrap">
+    <input id="pw" type="password" name="siri" minlength="6" placeholder="Weka neno la siri kali" required>
+    <span id="eye">👁️</span>
+  </div>
+  <canvas id="wire" width="600" height="120"></canvas>
+  <p id="msg"></p>
+  <div class="rules"><i id="r1">8+ herufi</i><i id="r2">Namba</i><i id="r3">Alama</i><i id="r4">Herufi kubwa</i></div>
+
+  <label>Aina ya akaunti</label>
+  {% if request.args.get("ref") %}
+    <input type="hidden" name="role" value="mfanyabiashara">
+    <div class="type active" style="cursor:default"><b>🏪 Mfanyabiashara</b><small>15,000 TSh</small></div>
+  {% else %}
+    <div class="types">
+      <div class="type active" onclick="select(this,'mteja')"><b>👤 Mteja</b><small>Bure</small></div>
+      <div class="type" onclick="select(this,'mfanyabiashara')"><b>🏪 Mfanyabiashara</b><small>15,000 TSh</small></div>
+      <div class="type" onclick="select(this,'dereva')"><b>🏍️ Dereva</b><small>10,000 TSh</small></div>
     </div>
-    <p id="msg" style="font-size:.85rem;margin:6px 0;font-weight:700;"></p>
+    <input type="hidden" name="role" id="role" value="mteja">
+  {% endif %}
 
-    <label>Chagua Aina ya Akaunti:</label>
-    {% if request.args.get("ref") %}
-        <input type="hidden" name="role" value="mfanyabiashara">
-        <div style="background:rgba(255,255,255,0.05);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);margin-bottom:10px;">
-            🛍️ Mfanyabiashara <b style="color:#facc15;">(15,000 TSh)</b>
-        </div>
-    {% else %}
-        <label style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.05);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);cursor:pointer;margin:0;">
-            <input type="radio" name="role" value="mteja" checked style="width:auto;">
-            <span>🛒 Mteja <b style="color:#22c55e;">(Bure - 0 TSh)</b></span>
-        </label>
-        <label style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.05);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);cursor:pointer;margin:0;">
-            <input type="radio" name="role" value="mfanyabiashara" style="width:auto;">
-            <span>🛍️ Mfanyabiashara <b style="color:#facc15;">(15,000 TSh)</b></span>
-        </label>
-        <label style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.05);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);cursor:pointer;margin:0;">
-            <input type="radio" name="role" value="dereva" style="width:auto;">
-            <span>🏍️ Dereva <b style="color:#facc15;">(10,000 TSh)</b></span>
-        </label>
-    {% endif %}
-
-    <button type="submit" id="go">Jisajili</button>
+  <button class="btn" id="go" type="submit">Jisajili</button>
 </form>
 
-<p style="margin-top:14px;color:#94a3b8;">Tayari una akaunti? <a href="{{ url_for('login') }}" style="color:#f97316;">Ingia</a></p>
+<p class="login">Tayari una akaunti? <a href="{{ url_for('login') }}">Ingia</a></p>
+</div>
+
+<div class="nav">
+  <a href="{{ url_for('index') }}" style="text-decoration:none;color:inherit"><b>🏠</b>Nyumbani</a>
+  <a href="{{ url_for('bidhaa_list') }}" style="text-decoration:none;color:inherit"><b>🛍️</b>Bidhaa</a>
+  <a href="{{ url_for('login') }}" style="text-decoration:none;color:inherit"><b>🔑</b>Ingia</a>
+</div>
 
 <script>
-const pw=document.getElementById('pw');
-const msg=document.getElementById('msg');
+const pw=document.getElementById('pw'), msg=document.getElementById('msg');
 const R=[/.{8,}/,/\d/,/[^\w\s]/,/[A-Z]/];
 const L=['Dhaifu sana','Dhaifu','Wastani','Nzuri','Imara','Kali sana'];
 const C=['#f43f5e','#fb923c','#facc15','#4ade80','#22d3ee','#a78bfa'];
-const c=document.getElementById('wire');
-const x=c.getContext('2d');
-const W=c.width, N=40;
+const c=document.getElementById('wire'), x=c.getContext('2d'), W=c.width, N=40;
 let lvl=0, pluck=0, pop=0;
 
 pw.oninput=()=>{
-    const v=pw.value;
-    lvl=R.filter(r=>r.test(v)).length;
-    for(let i=0;i<4;i++){document.getElementById('r'+(i+1)).style.color=R[i].test(v)?'#22c55e':'#64748b';}
-    msg.textContent=L[lvl]; msg.style.color=C[lvl]; pluck=18;
+  const v=pw.value; lvl=R.filter(r=>r.test(v)).length;
+  for(let i=0;i<4;i++){document.getElementById('r'+(i+1)).className=R[i].test(v)?'ok':'';}
+  msg.textContent=L[lvl]; msg.style.color=C[lvl]; pluck=18;
 };
 
 function draw(){
-    x.clearRect(0,0,W,c.height);
-    x.lineWidth=4; x.strokeStyle=C[lvl]; x.shadowColor=C[lvl]; x.shadowBlur=16;
-    x.beginPath();
-    const sag=(4-lvl)*14;
-    for(let i=0;i<=N;i++){
-        const bx=i/N*W, t=i/N;
-        const y=30+Math.sin(t*Math.PI)*sag+Math.sin(t*Math.PI*2-pop*0.5)*pluck*Math.sin(t*Math.PI);
-        i===0?x.moveTo(bx,y):x.lineTo(bx,y);
-    }
-    x.stroke();
-    x.fillStyle='#fff'; x.shadowBlur=0;
-    for(let i=0;i<=N;i+=2){
-        const bx=i/N*W, t=i/N;
-        const y=30+Math.sin(t*Math.PI)*sag+Math.sin(t*Math.PI*2-pop*0.5)*pluck*Math.sin(t*Math.PI);
-        x.beginPath(); x.arc(bx,y,4,0,7); x.fill();
-    }
+  x.clearRect(0,0,W,c.height);
+  x.lineWidth=4; x.strokeStyle=C[lvl]; x.shadowColor=C[lvl]; x.shadowBlur=16;
+  x.beginPath(); const sag=(4-lvl)*14;
+  for(let i=0;i<=N;i++){
+    const bx=i/N*W, t=i/N;
+    const y=30+Math.sin(t*Math.PI)*sag+Math.sin(t*Math.PI*2-pop*0.5)*pluck*Math.sin(t*Math.PI);
+    i===0?x.moveTo(bx,y):x.lineTo(bx,y);
+  }
+  x.stroke(); x.fillStyle='#fff'; x.shadowBlur=0;
+  for(let i=0;i<=N;i+=2){
+    const bx=i/N*W, t=i/N;
+    const y=30+Math.sin(t*Math.PI)*sag+Math.sin(t*Math.PI*2-pop*0.5)*pluck*Math.sin(t*Math.PI);
+    x.beginPath(); x.arc(bx,y,4,0,7); x.fill();
+  }
 }
-
 function tick(){ pop+=0.9; pluck*=0.92; if(pluck<0.1)pluck=0; draw(); requestAnimationFrame(tick); }
 tick();
 
+document.getElementById('eye').onclick=()=>{pw.type=pw.type==='password'?'text':'password';};
+
+function select(el, role){
+  document.querySelectorAll('.type').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('role').value=role;
+}
+
 document.querySelector('form').onsubmit=(e)=>{
-    if(lvl<4){ e.preventDefault(); pluck=60; msg.textContent='Neno la siri liwe na herufi 8+, namba, alama, na herufi kubwa.'; msg.style.color='#f43f5e'; }
+  if(lvl<4){
+    e.preventDefault(); pluck=60;
+    msg.textContent='Neno la siri liwe na herufi 8+, namba, alama, na herufi kubwa.';
+    msg.style.color='#f43f5e';
+  }
 };
 </script>
-{% endblock %}
+</body>
+</html>
