@@ -216,7 +216,7 @@ def inject_globals():
 @app.route("/")
 def index():
     con = get_db()
-    bidhaa = con.execute(sql("SELECT * FROM bidhaa ORDER BY id DESC")).fetchall()
+    bidhaa = con.execute(sql("SELECT b.*, w.simu AS muuzaji_simu, w.jina AS muuzaji FROM bidhaa b LEFT JOIN watumiaji w ON b.muuzaji_id=w.id ORDER BY b.id DESC")).fetchall()
     con.close()
     return render_template("index.html", bidhaa=bidhaa)
 

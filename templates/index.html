@@ -60,12 +60,12 @@
   {% for b in bidhaa %}
     <div class="fx-p">
       <img src="{{ picha_url(b['picha']) }}"
-           onclick="openPop({{ b['id'] }}, '{{ b['jina']|e }}', 'TSh {{ "%.0f"|format(b['bei']) }}', '{{ picha_url(b['picha']) }}', '{{ b['picha_nyingine'] or '' }}')"
+           onclick="openPop({{ b['id'] }}, '{{ b['jina']|e }}', 'TSh {{ "%.0f"|format(b['bei']) }}', '{{ picha_url(b['picha']) }}', '{{ b['picha_nyingine'] or '' }}', '{{ b['muuzaji_simu'] or '' }}')"
            onerror="this.src='https://via.placeholder.com/400x300?text=Hakuna+Picha'">
       <div class="fx-p-body">
         <h4>{{ b['jina'] }}</h4>
         <div class="fx-price">TSh {{ "%.0f"|format(b['bei']) }}</div>
-        <button class="fx-add" onclick="openPop({{ b['id'] }}, '{{ b['jina']|e }}', 'TSh {{ "%.0f"|format(b['bei']) }}', '{{ picha_url(b['picha']) }}', '{{ b['picha_nyingine'] or '' }}')">Agiza Sasa</button>
+        <button class="fx-add" onclick="openPop({{ b['id'] }}, '{{ b['jina']|e }}', 'TSh {{ "%.0f"|format(b['bei']) }}', '{{ picha_url(b['picha']) }}', '{{ b['picha_nyingine'] or '' }}', '{{ b['muuzaji_simu'] or '' }}')">Agiza Sasa</button>
       </div>
     </div>
   {% else %}
@@ -110,7 +110,7 @@
 <script>
 let curQty=1, curId=0, imgs=[], curImg=0;
 
-function openPop(id, name, price, mainImg, more){
+function openPop(id, name, price, mainImg, more, simu){
   curId = id; curQty = 1; curImg = 0;
   imgs = [mainImg];
   if(more && more.trim().length){
