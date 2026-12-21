@@ -57,7 +57,7 @@
   {% for b in bidhaa %}
     <div class="fx-p">
       <img src="{{ picha_url(b['picha']) }}"
-           onclick="openPop('{{ b['jina']|e }}', 'TSh {{ "%.0f"|format(b['bei']) }}', '{{ picha_url(b['picha']) }}', {{ b['id'] }})"
+           onclick="openPop('{{ b['jina']|e }}', 'TSh {{ "%.0f"|format(b['bei']) }}', '{{ picha_url(b['picha']) }}', {{ b['id'] }}, '{{ b['picha_nyingine'] or '' }}')"
            onerror="this.src='https://via.placeholder.com/400x300?text=Hakuna+Picha'">
       <div class="fx-p-body">
         <h4>{{ b['jina'] }}</h4>
