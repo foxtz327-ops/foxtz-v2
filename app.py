@@ -136,6 +136,7 @@ def init_db():
         cur.execute("ALTER TABLE watumiaji ADD COLUMN IF NOT EXISTS referral_code TEXT UNIQUE")
         cur.execute("ALTER TABLE watumiaji ADD COLUMN IF NOT EXISTS referred_by INTEGER")
         cur.execute("ALTER TABLE watumiaji ADD COLUMN IF NOT EXISTS wallet REAL DEFAULT 0")
+        cur.execute("ALTER TABLE bidhaa ADD COLUMN IF NOT EXISTS picha_nyingine TEXT DEFAULT ''")
         con.commit()
     except Exception:
         pass
