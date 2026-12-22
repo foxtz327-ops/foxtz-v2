@@ -138,6 +138,7 @@ def init_db():
         cur.execute("ALTER TABLE watumiaji ADD COLUMN IF NOT EXISTS wallet REAL DEFAULT 0")
         cur.execute("ALTER TABLE bidhaa ADD COLUMN IF NOT EXISTS picha_nyingine TEXT DEFAULT ''")
         cur.execute("ALTER TABLE bidhaa ADD COLUMN IF NOT EXISTS saizi TEXT DEFAULT ''")
+        cur.execute("ALTER TABLE bidhaa ADD COLUMN IF NOT EXISTS rangi TEXT DEFAULT ''")
         con.commit()
     except Exception:
         pass
@@ -402,9 +403,10 @@ def muuzaji_bidhaa():
         except Exception as e:
             flash("Picha imeshindwa: " + str(e)[:200], "danger"); return redirect(url_for("muuzaji_bidhaa"))
         saizi = request.form.get("saizi", "").strip()
+        rangi = request.form.get("rangi", "").strip()
         aina = "chakula" if session.get("role") == "muuzaji" else "bidhaa"
-        con.execute(sql("INSERT INTO bidhaa (jina,maelezo,bei,picha,picha_nyingine,saizi,muuzaji_id,tarehe,aina) VALUES (?,?,?,?,?,?,?,?,?)"),
-                    (jina, maelezo, bei, picha, picha_nyingine, saizi, session["user_id"], datetime.now().isoformat(), aina))
+        con.execute(sql("INSERT INTO bidhaa (jina,maelezo,bei,picha,picha_nyingine,saizi,rangi,muuzaji_id,tarehe,aina) VALUES (?,?,?,?,?,?,?,?,?,?)"),
+                    (jina, maelezo, bei, picha, picha_nyingine, saizi, rangi, session["user_id"], datetime.now().isoformat(), aina))
         con.commit(); con.close()
         flash("Bidhaa imeongezwa.", "success"); return redirect(url_for("muuzaji_bidhaa"))
     bidhaa = con.execute(sql("SELECT * FROM bidhaa WHERE muuzaji_id=? ORDER BY id DESC"), (session["user_id"],)).fetchall()

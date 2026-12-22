@@ -37,6 +37,9 @@
 
 .size-btn{padding:10px 14px;border:1px solid #ddd;border-radius:10px;background:#fff;cursor:pointer;font-weight:700;color:#000}
 .size-btn.on{background:#ff7a00;color:#fff;border:2px solid #ff7a00}
+
+.color-btn{width:32px;height:32px;border-radius:50%;cursor:pointer;border:1px solid #ddd}
+.color-btn.on{border:2px solid #ff7a00;outline:2px solid #ff7a00;outline-offset:2px}
 </style>
 
 <div class="fx-top">
@@ -63,12 +66,12 @@
   {% for b in bidhaa %}
     <div class="fx-p">
       <img src="{{ picha_url(b['picha']) }}"
-           onclick="openPop({{ b['id'] }}, '{{ b['jina']|e }}', 'TSh {{ "%.0f"|format(b['bei']) }}', '{{ picha_url(b['picha']) }}', '{{ b['picha_nyingine'] or '' }}', '{{ b['muuzaji_simu'] or '' }}', '{{ b['saizi'] or '' }}')"
+           onclick="openPop({{ b['id'] }}, '{{ b['jina']|e }}', 'TSh {{ "%.0f"|format(b['bei']) }}', '{{ picha_url(b['picha']) }}', '{{ b['picha_nyingine'] or '' }}', '{{ b['muuzaji_simu'] or '' }}', '{{ b['saizi'] or '' }}', '{{ b['rangi'] or '' }}')"
            onerror="this.src='https://via.placeholder.com/400x300?text=Hakuna+Picha'">
       <div class="fx-p-body">
         <h4>{{ b['jina'] }}</h4>
         <div class="fx-price">TSh {{ "%.0f"|format(b['bei']) }}</div>
-        <button class="fx-add" onclick="openPop({{ b['id'] }}, '{{ b['jina']|e }}', 'TSh {{ "%.0f"|format(b['bei']) }}', '{{ picha_url(b['picha']) }}', '{{ b['picha_nyingine'] or '' }}', '{{ b['muuzaji_simu'] or '' }}', '{{ b['saizi'] or '' }}')">Agiza Sasa</button>
+        <button class="fx-add" onclick="openPop({{ b['id'] }}, '{{ b['jina']|e }}', 'TSh {{ "%.0f"|format(b['bei']) }}', '{{ picha_url(b['picha']) }}', '{{ b['picha_nyingine'] or '' }}', '{{ b['muuzaji_simu'] or '' }}', '{{ b['saizi'] or '' }}', '{{ b['rangi'] or '' }}')">Agiza Sasa</button>
       </div>
     </div>
   {% else %}
@@ -95,6 +98,8 @@
       
 <div style="margin-top:14px;border-top:1px solid #eee;padding-top:12px">
   <b style="font-size:14px">Saizi: <span id="sizeLabel" style="color:#ff7a00">Chagua</span></b>
+  <p style="font-size:12px;color:#64748b;margin:8px 0">Rangi:</p>
+  <div id="colorBox" style="display:flex;gap:8px;align-items:center;margin-bottom:10px"></div>
   <div id="sizeBox" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>
   <p id="sizeMsg" style="font-size:12px;color:#ef4444;display:none;margin-top:6px">⚠️ Tafadhali chagua saizi kwanza</p>
 </div>
@@ -119,7 +124,7 @@
 <script>
 let curQty=1, curId=0, imgs=[], curImg=0;
 
-function openPop(id, name, price, mainImg, more, simu, saizi){
+function openPop(id, name, price, mainImg, more, simu, saizi, rangi){
   curId = id; curQty = 1; curImg = 0;
   imgs = [mainImg];
   if(more && more.trim().length){
@@ -141,6 +146,13 @@ function openPop(id, name, price, mainImg, more, simu, saizi){
   pickedSize = '';
   document.getElementById('sizeLabel').innerText = 'Chagua';
   document.getElementById('sizeMsg').style.display = 'none';
+  var cb = document.getElementById('colorBox');
+  var rg = (rangi || '').split(',').map(x=>x.trim()).filter(x=>x);
+  if(rg.length){
+    var colorMap={'Nyeusi':'#111','Nyeupe':'#fff','Kahawia':'#8B4513','Bluu':'#2563eb','Kijani':'#16a34a','Nyekundu':'#dc2626'};
+    cb.innerHTML = rg.map((c,i)=>`<button type="button" class="color-btn ${i==0?'on':''}" style="background:${colorMap[c]||'#ccc'}" onclick="pickColor(this,'${c}')"></button>`).join('') + `<span id="colorLabel" style="font-size:13px;color:#000">${rg[0]}</span>`;
+    pickedColor = rg[0];
+  } else { cb.innerHTML = ''; pickedColor = ''; }
   document.getElementById('popup').classList.add('show');
 }
 
@@ -161,6 +173,13 @@ function pickSize(btn, sz){
   btn.classList.add('on');
   document.getElementById('sizeLabel').innerText = sz;
   document.getElementById('sizeMsg').style.display = 'none';
+}
+
+function pickColor(btn, color){
+  pickedColor = color;
+  document.querySelectorAll('.color-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  var cl = document.getElementById('colorLabel'); if(cl) cl.innerText = color;
 }
 function qty(x){
   curQty = Math.max(1, curQty + x);
