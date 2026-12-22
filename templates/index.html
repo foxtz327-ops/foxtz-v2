@@ -150,9 +150,9 @@ function openPop(id, name, price, mainImg, more, simu, saizi, rangi){
   var rg = (rangi || '').split(',').map(x=>x.trim()).filter(x=>x);
   if(rg.length){
     var colorMap={
-'Nyeusi':'#111','Nyeupe':'#ffffff','Kahawia':'#8B4513','Bluu':'#2563eb','Kijani':'#16a34a','Nyekundu':'#dc2626',
-'Njano':'#facc15','Pink':'#ec4899','Zambarau':'#9333ea','Grey':'#9ca3af','Kijivu':'#9ca3af','Machungwa':'#f97316',
-'Dhahabu':'#d4af37','Fedha':'#c0c0c0','Beige':'#f5f5dc','Maroon':'#800000','Navy':'#1e3a8a','Turquoise':'#40e0d0'
+'nyeusi':'#111','nyeupe':'#ffffff','kahawia':'#8B4513','bluu':'#2563eb','kijani':'#16a34a','nyekundu':'#dc2626',
+'njano':'#facc15','pink':'#ec4899','zambarau':'#9333ea','grey':'#9ca3af','kijivu':'#9ca3af','machungwa':'#f97316',
+'dhahabu':'#d4af37','fedha':'#c0c0c0','beige':'#f5f5dc','maroon':'#800000','navy':'#1e3a8a','turquoise':'#40e0d0'
 };
     cb.innerHTML = rg.map((c,i)=>`<button type="button" class="color-btn ${i==0?'on':''}" style="background:${colorMap[(c||'').trim().toLowerCase()]||'#ccc'}" onclick="pickColor(this,'${c}')"></button>`).join('') + `<span id="colorLabel" style="font-size:13px;color:#000">${rg[0]}</span>`;
     pickedColor = rg[0];
