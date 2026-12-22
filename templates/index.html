@@ -42,6 +42,9 @@
 .marquee span{display:inline-block;animation:tembea 15s linear infinite}
 @keyframes tembea{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
 .badge-sale{position:absolute;top:8px;left:8px;background:#ff0000;color:#fff;font-size:10px;font-weight:900;padding:4px 8px;border-radius:20px;z-index:2}
+@keyframes glow{0%{box-shadow:0 0 5px #ff7a00}50%{box-shadow:0 0 20px #ff7a00,0 0 30px #ff9a3d}100%{box-shadow:0 0 5px #ff7a00}}
+.waka{animation:glow 1.5s infinite}
+.live-dot{width:8px;height:8px;background:#22c55e;border-radius:50%;display:inline-block;animation:glow 1s infinite}
 </style>
 
 <div class="fx-top">
@@ -56,9 +59,10 @@
 
 <div class="marquee"><span>🔥 FLASH SALE LEO IGUNGA! Viatu 15,000 tu! 🔥 Delivery BURE kwa 50k+ 🔥 FOX TZ - Igunga Mjini 🔥 Agiza Sasa! &nbsp;&nbsp;&nbsp;</span></div>
 
-<div class="fx-banner">
+<div class="fx-banner waka">
   <h2>🔥 Flash Deals Leo</h2>
   <p>🚚 Free Delivery Igunga Mjini kwa oda zaidi ya 50,000</p>
+  <p style="font-size:11px"><span class="live-dot"></span> Watu 12 wananunua sasa hivi Igunga</p>
 </div>
 
 <div class="fx-sec">
@@ -158,7 +162,6 @@ function openPop(id, name, price, mainImg, more, simu, saizi, rangi){
   document.getElementById('kiasiInput').value=1;
   document.getElementById('agizaForm').action='/agiza/'+id;
 
-  // Rangi
   var cb=document.getElementById('colorBox');
   var rg=(rangi||'').split(',').map(x=>x.trim()).filter(x=>x);
   if(rg.length){
@@ -167,7 +170,6 @@ function openPop(id, name, price, mainImg, more, simu, saizi, rangi){
     pickedColor=rg[0];
   } else { cb.innerHTML=''; pickedColor=''; }
 
-  // Saizi
   var sb=document.getElementById('sizeBox');
   var sz=(saizi||'').split(',').map(x=>x.trim()).filter(x=>x);
   if(sz.length){
@@ -177,7 +179,6 @@ function openPop(id, name, price, mainImg, more, simu, saizi, rangi){
   document.getElementById('sizeLabel').innerText='Chagua';
   document.getElementById('sizeMsg').style.display='none';
 
-  // WhatsApp
   var wa=document.getElementById('waBtn');
   var num = simu ? '255'+simu.replace(/^0/,'').replace(/[^0-9]/g,'') : '255796348852';
   wa.href='https://wa.me/'+num+'?text='+encodeURIComponent('Habari, nauliza kuhusu '+name+' ('+price+')');
@@ -215,7 +216,6 @@ function checkSize(){
   return true;
 }
 
-// ROBOT
 function openRobot(){ document.getElementById('robotBox').style.display='block'; }
 function closeRobot(){ document.getElementById('robotBox').style.display='none'; }
 function sendRobot(){
@@ -234,7 +234,6 @@ function sendRobot(){
   chat.scrollTop=chat.scrollHeight;
 }
 
-// LIVE NOTIFICATION
 let watu=[["Juma wa Igunga","kanunua Kiatu Saizi 41 - dakika 2 zilizopita"],["Neema wa Igunga Mjini","kanunua Koti L Nyeusi - dakika 5 zilizopita"],["Baraka wa Nkinga","kaagiza Viatu 2 - dakika 8 zilizopita"],["Zawadi wa Igunga","kauliza bei ya Koti - dakika 10 zilizopita"]];
 let idx=0;
 setInterval(()=>{
