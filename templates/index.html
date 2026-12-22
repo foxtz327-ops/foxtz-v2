@@ -184,5 +184,21 @@ function showLive(){
 setTimeout(showLive, 3000);
 setInterval(showLive, 15000);
 
+
+function pickColor(btn, color){
+  pickedColor = color;
+  document.querySelectorAll('.color-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  var cl = document.getElementById('colorLabel'); if(cl) cl.innerText = color;
+  if(pickedSize) document.getElementById('sizeLabel').innerText = pickedSize + ' - ' + color;
+}
+function pickSize(btn, size){
+  pickedSize = size;
+  document.querySelectorAll('.size-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('sizeLabel').innerText = size + ' - ' + (pickedColor || '');
+  document.getElementById('sizeMsg').style.display = 'none';
+}
+
 </script>
 {% endblock %}
