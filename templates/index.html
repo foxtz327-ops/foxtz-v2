@@ -135,88 +135,21 @@
   <div><b id="liveName">Juma wa Igunga</b><br><span style="color:#64748b;font-size:12px" id="liveText">kanunua Kiatu Saizi 41</span></div>
 </div>
 
-<!-- ROBOT - IMETENGENEZWA -->
-<div id="robotBtn" onclick="openRobot()" style="position:fixed;bottom:80px;right:15px;background:#ff7a00;width:55px;height:55px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;z-index:999;box-shadow:0 4px 15px rgba(0,0,0,.3);cursor:pointer">🤖</div>
-<div id="robotBox" style="display:none;position:fixed;bottom:145px;right:10px;width:280px;max-width:85vw;background:#fff;border-radius:16px;overflow:hidden;z-index:9999;box-shadow:0 5px 25px rgba(0,0,0,.3);color:#000">
-  <div style="background:#ff7a00;padding:12px;color:#fff;display:flex;justify-content:space-between"><b>🤖 FOX TZ Robot</b><span onclick="closeRobot()" style="cursor:pointer">✕</span></div>
-  <div id="robotChat" style="height:250px;overflow-y:auto;padding:12px;font-size:13px;line-height:1.5;background:#fff;color:#000">
+<!-- ROBOT - NDOGO, HAIFUNIKI SCREEN -->
+<div id="robotBtn" onclick="openRobot()" style="position:fixed;bottom:85px;right:12px;background:#ff7a00;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;z-index:999;box-shadow:0 4px 15px rgba(0,0,0,.3);cursor:pointer">🤖</div>
+
+<div id="robotBox" style="display:none;position:fixed;bottom:140px;right:10px;width:260px;max-width:80vw;background:#fff;border-radius:16px;overflow:hidden;z-index:9999;box-shadow:0 5px 25px rgba(0,0,0,.3);color:#000">
+  <div style="background:#ff7a00;padding:10px 12px;color:#fff;display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px">🤖 FOX TZ Robot</b><span onclick="closeRobot()" style="cursor:pointer;font-size:18px">✕</span></div>
+  <div id="robotChat" style="height:180px;overflow-y:auto;padding:10px;font-size:13px;line-height:1.5;background:#fff;color:#000">
     <p style="background:#e2e8f0;color:#000;padding:8px;border-radius:10px">Karibu FOX TZ! 👋 Mimi ni Robot wa Igunga. Uliza kuhusu bidhaa, delivery, au wasiliana na muuzaji.</p>
   </div>
   <div style="display:flex;border-top:1px solid #eee;background:#fff">
-    <input id="robotInput" placeholder="Andika hapa..." style="flex:1;border:0;padding:12px;outline:none;color:#000;background:#fff;font-size:14px">
-    <button onclick="sendRobot()" style="border:0;background:#ff7a00;color:#fff;padding:0 16px;font-size:16px;cursor:pointer">➤</button>
+    <input id="robotInput" placeholder="Andika hapa..." style="flex:1;border:0;padding:10px;outline:none;color:#000;background:#fff;font-size:14px;min-width:0">
+    <button onclick="sendRobot()" style="border:0;background:#ff7a00;color:#fff;padding:0 14px;font-size:16px;cursor:pointer;flex-shrink:0">➤</button>
   </div>
-</div>
 </div>
 
 <script>
-let curQty=1, curId=0, imgs=[], curImg=0, curName='', curSimu='', curSaizi='', curRangi='', pickedSize='', pickedColor='';
-
-function openPop(id, name, price, mainImg, more, simu, saizi, rangi){
-  curId=id; curQty=1; curImg=0; curName=name; curSimu=simu; curSaizi=saizi; curRangi=rangi;
-  imgs=[mainImg];
-  if(more && more.trim().length){ more.split(',').forEach(x=>{ if(x.trim()) imgs.push(x.trim()); }); }
-  showImg();
-  document.getElementById('popName').innerText=name;
-  document.getElementById('popPrice').innerText=price;
-  document.getElementById('qtyNum').innerText=1;
-  document.getElementById('kiasiInput').value=1;
-  document.getElementById('agizaForm').action='/agiza/'+id;
-
-  var cb=document.getElementById('colorBox');
-  var rg=(rangi||'').split(',').map(x=>x.trim()).filter(x=>x);
-  if(rg.length){
-    var colorMap={'nyeusi':'#111','nyeupe':'#ffffff','kahawia':'#8B4513','bluu':'#2563eb','kijani':'#16a34a','nyekundu':'#dc2626','njano':'#facc15','pink':'#ec4899','zambarau':'#9333ea','grey':'#9ca3af','kijivu':'#9ca3af','machungwa':'#f97316'};
-    cb.innerHTML=rg.map((c,i)=>`<button type="button" class="color-btn ${i==0?'on':''}" style="background:${colorMap[(c||'').trim().toLowerCase()]||'#ccc'}" onclick="pickColor(this,'${c}')"></button>`).join('')+`<span id="colorLabel" style="font-size:13px;color:#000">${rg[0]}</span>`;
-    pickedColor=rg[0];
-  } else { cb.innerHTML=''; pickedColor=''; }
-
-  var sb=document.getElementById('sizeBox');
-  var sz=(saizi||'').split(',').map(x=>x.trim()).filter(x=>x);
-  if(sz.length){
-    sb.innerHTML=sz.map(x=>`<button type="button" class="size-btn" onclick="pickSize(this,'${x}')">${x}</button>`).join('');
-  } else { sb.innerHTML='<span style="color:#94a3b8;font-size:12px;">Hakuna saizi</span>'; }
-  pickedSize='';
-  document.getElementById('sizeLabel').innerText='Chagua';
-  document.getElementById('sizeMsg').style.display='none';
-
-  var wa=document.getElementById('waBtn');
-  var num = simu ? '255'+simu.replace(/^0/,'').replace(/[^0-9]/g,'') : '255796348852';
-  wa.href='https://wa.me/'+num+'?text='+encodeURIComponent('Habari, nauliza kuhusu '+name+' ('+price+')');
-
-  document.getElementById('popup').classList.add('show');
-}
-
-function showImg(){
-  document.getElementById('popImg').src=imgs[curImg];
-  document.getElementById('imgCount').innerText=(curImg+1)+' / '+imgs.length;
-  document.getElementById('thumbs').innerHTML=imgs.map((im,i)=>`<img src="${im}" class="thumb ${i==curImg?'on':''}" onclick="curImg=${i};showImg()">`).join('');
-}
-function swipe(d){ curImg=(curImg+d+imgs.length)%imgs.length; showImg(); }
-function closePop(){ document.getElementById('popup').classList.remove('show'); }
-function qty(x){ curQty=Math.max(1,curQty+x); document.getElementById('qtyNum').innerText=curQty; document.getElementById('kiasiInput').value=curQty; }
-function pickColor(btn,color){
-  pickedColor=color;
-  document.querySelectorAll('.color-btn').forEach(b=>b.classList.remove('on'));
-  btn.classList.add('on');
-  var cl=document.getElementById('colorLabel'); if(cl) cl.innerText=color;
-  if(pickedSize) document.getElementById('sizeLabel').innerText=pickedSize+' - '+color;
-}
-function pickSize(btn,size){
-  pickedSize=size;
-  document.querySelectorAll('.size-btn').forEach(b=>b.classList.remove('on'));
-  btn.classList.add('on');
-  document.getElementById('sizeLabel').innerText=size+' - '+(pickedColor||'');
-  document.getElementById('sizeMsg').style.display='none';
-}
-function checkSize(){
-  if(curSaizi && curSaizi.trim().length && !pickedSize){
-    document.getElementById('sizeMsg').style.display='block';
-    return false;
-  }
-  return true;
-}
-
 function openRobot(){ document.getElementById('robotBox').style.display='block'; }
 function closeRobot(){ document.getElementById('robotBox').style.display='none'; }
 function sendRobot(){
@@ -230,20 +163,9 @@ function sendRobot(){
   else if(txt.includes("delivery")) reply="Delivery Igunga Mjini ni BURE kwa oda zaidi ya 50,000. Chini ya hapo ni 2,000 tu.";
   else if(txt.includes("wasiliana")||txt.includes("simu")) reply="Wasiliana nasi kwa WhatsApp: 0796348852.";
   else if(txt.includes("habari")||txt.includes("mambo")) reply="Mambo! Karibu FOX TZ Igunga. 😊";
-  chat.innerHTML+=`<p style="background:#f1f5f9;padding:8px;border-radius:10px;margin:6px 0">${reply}</p>`;
+  chat.innerHTML+=`<p style="background:#e2e8f0;color:#000;padding:8px;border-radius:10px;margin:6px 0">${reply}</p>`;
   inp.value="";
   chat.scrollTop=chat.scrollHeight;
 }
-
-let watu=[["Juma wa Igunga","kanunua Kiatu Saizi 41 - dakika 2 zilizopita"],["Neema wa Igunga Mjini","kanunua Koti L Nyeusi - dakika 5 zilizopita"],["Baraka wa Nkinga","kaagiza Viatu 2 - dakika 8 zilizopita"],["Zawadi wa Igunga","kauliza bei ya Koti - dakika 10 zilizopita"]];
-let idx=0;
-setInterval(()=>{
-  let w=watu[idx%watu.length];
-  document.getElementById('liveName').innerText=w[0];
-  document.getElementById('liveText').innerText=w[1];
-  document.getElementById('liveNoti').style.display='flex';
-  setTimeout(()=>{ document.getElementById('liveNoti').style.display='none'; }, 4000);
-  idx++;
-}, 12000);
 </script>
 {% endblock %}
