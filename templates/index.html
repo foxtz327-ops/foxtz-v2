@@ -9,9 +9,9 @@
 .fx-search button{border:0;background:#ff7a00;color:#fff;padding:0 14px;font-weight:700;cursor:pointer}
 .fx-banner{background:linear-gradient(135deg,#ff7a00,#ff9a3d);border-radius:14px;padding:16px;color:#fff;margin-bottom:16px;position:relative;overflow:hidden}
 .fx-banner h2{font-size:18px}
-.fx-banner p{font-size:12px;opacity:.9;margin:4px 0 10px}
+.fx-banner p{font-size:11px;opacity:.9;margin:4px 0 10px}
 .fx-sec{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.fx-sec h3{font-size:12px;font-weight:800;color:#fff}
+.fx-sec h3{font-size:11px;font-weight:800;color:#fff}
 .fx-sec a{color:#ff7a00;text-decoration:none;font-size:13px;font-weight:700}
 .fx-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .fx-p{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);color:#000;position:relative}
@@ -19,26 +19,26 @@
 .fx-p-body{padding:10px}
 .fx-p-body h4{font-size:13px;line-height:1.3;height:34px;overflow:hidden}
 .fx-price{color:#ff7a00;font-weight:900;font-size:15px;margin-top:6px}
-.fx-add{background:#ff7a00;color:#fff;border:0;width:100%;padding:9px;border-radius:10px;font-weight:700;font-size:12px;margin-top:8px;cursor:pointer}
+.fx-add{background:#ff7a00;color:#fff;border:0;width:100%;padding:9px;border-radius:10px;font-weight:700;font-size:11px;margin-top:8px;cursor:pointer}
 .popup{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:999;display:none;align-items:flex-end;justify-content:center}
 .popup.show{display:flex}
 .pop-box{background:#fff;width:100%;max-width:480px;border-radius:22px 22px 0 0;color:#000;max-height:92vh;overflow-y:auto;padding-bottom:20px}
 .pop-box .main-img{width:100%;height:280px;object-fit:cover;display:block}
 .pop-body{padding:16px}
-.pop-body h2{font-size:20px}
+.pop-body h2{font-size:18px}
 .pop-body .price{font-size:22px;margin:8px 0;color:#ff7a00;font-weight:900}
 .qty{display:flex;align-items:center;gap:14px;margin:12px 0}
 .qty button{width:32px;height:32px;border-radius:50%;border:1px solid #ddd;background:#fff;font-size:18px;cursor:pointer}
-.pop-btn{width:100%;padding:15px;border:0;border-radius:14px;background:#ff7a00;color:#fff;font-weight:800;font-size:12px;margin-top:10px;cursor:pointer}
+.pop-btn{width:100%;padding:15px;border:0;border-radius:14px;background:#ff7a00;color:#fff;font-weight:800;font-size:11px;margin-top:10px;cursor:pointer}
 .close{float:right;font-size:22px;cursor:pointer}
 .thumb{width:56px;height:56px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid #eee}
 .thumb.on{border:2px solid #ff7a00}
-.arrow{position:absolute;top:45%;background:rgba(255,255,255,.9);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px;color:#000}
+.arrow{position:absolute;top:45%;background:rgba(255,255,255,.9);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;color:#000}
 .size-btn{padding:10px 14px;border:1px solid #ddd;border-radius:10px;background:#fff;cursor:pointer;font-weight:700;color:#000}
 .size-btn.on{background:#ff7a00;color:#fff;border:2px solid #ff7a00}
 .color-btn{width:32px;height:32px;border-radius:50%;cursor:pointer;border:1px solid #ddd}
 .color-btn.on{border:2px solid #ff7a00;outline:2px solid #ff7a00;outline-offset:2px}
-.marquee{overflow:hidden;white-space:nowrap;background:#ff7a00;color:#fff;padding:6px;font-size:12px;font-weight:700;border-radius:10px;margin-bottom:12px}
+.marquee{overflow:hidden;white-space:nowrap;background:#ff7a00;color:#fff;padding:6px;font-size:11px;font-weight:700;border-radius:10px;margin-bottom:12px}
 .marquee span{display:inline-block;animation:tembea 15s linear infinite}
 @keyframes tembea{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
 .badge-sale{position:absolute;top:8px;left:8px;background:#ff0000;color:#fff;font-size:10px;font-weight:900;padding:4px 8px;border-radius:20px;z-index:2}
@@ -93,7 +93,7 @@
   <div class="pop-box">
     <div style="position:relative">
       <img id="popImg" class="main-img" src="">
-      <span style="position:absolute;bottom:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;padding:4px 10px;border-radius:12px;font-size:12px" id="imgCount">1 / 1</span>
+      <span style="position:absolute;bottom:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;padding:4px 10px;border-radius:12px;font-size:11px" id="imgCount">1 / 1</span>
       <span class="arrow" style="left:10px" onclick="swipe(-1)">‹</span>
       <span class="arrow" style="right:10px" onclick="swipe(1)">›</span>
     </div>
@@ -103,14 +103,14 @@
       <h2 id="popName"></h2>
       <p style="color:#64748b;font-size:13px">⭐ 4.8 | Igunga Mjini</p>
       <div class="price" id="popPrice"></div>
-      <p style="font-size:12px;line-height:1.6;color:#334155">Bidhaa bora, bei nafuu. Inapatikana Igunga Mjini. Delivery bure kwa oda zaidi ya 50,000.</p>
+      <p style="font-size:11px;line-height:1.6;color:#334155">Bidhaa bora, bei nafuu. Inapatikana Igunga Mjini. Delivery bure kwa oda zaidi ya 50,000.</p>
 
       <div style="margin-top:14px;border-top:1px solid #eee;padding-top:12px">
-        <b style="font-size:12px">Saizi: <span id="sizeLabel" style="color:#ff7a00">Chagua</span></b>
-        <p style="font-size:12px;color:#64748b;margin:8px 0">Rangi:</p>
+        <b style="font-size:11px">Saizi: <span id="sizeLabel" style="color:#ff7a00">Chagua</span></b>
+        <p style="font-size:11px;color:#64748b;margin:8px 0">Rangi:</p>
         <div id="colorBox" style="display:flex;gap:8px;align-items:center;margin-bottom:10px"></div>
         <div id="sizeBox" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>
-        <p id="sizeMsg" style="font-size:12px;color:#ef4444;display:none;margin-top:6px">⚠️ Tafadhali chagua saizi kwanza</p>
+        <p id="sizeMsg" style="font-size:11px;color:#ef4444;display:none;margin-top:6px">⚠️ Tafadhali chagua saizi kwanza</p>
       </div>
 
       <div class="qty">
@@ -131,9 +131,9 @@
 
 <!-- LIVE NOTIFICATION -->
 <!-- LIVE NOTIFICATION - HAIJIRUDII -->
-<div id="liveNoti" onclick="this.style.display='none'" style="display:none;position:fixed;top:auto;bottom:90px;left:10px;right:10px;background:#fff;color:#000;padding:10px 12px;border-radius:14px;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,.3);font-size:13px;align-items:center;gap:10px;cursor:pointer;border-left:4px solid #ff7a00">
-  <span style="width:40px;height:40px;min-width:40px;background:#ff7a00;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px">👟</span>
-  <div style="flex:1"><b id="liveName" style="font-size:12px">Juma wa Igunga</b><br><span style="color:#475569;font-size:12px" id="liveText">kanunua Kiatu Saizi 41</span></div>
+<div id="liveNoti" onclick="this.style.display='none'" style="display:none;position:fixed;top:170px;bottom:auto;left:10px;right:10px;background:#fff;color:#000;padding:8px 10px;border-radius:12px;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,.3);font-size:13px;align-items:center;gap:10px;cursor:pointer;border-left:4px solid #ff7a00">
+  <span style="width:34px;height:34px;min-width:34px;background:#ff7a00;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px">👟</span>
+  <div style="flex:1"><b id="liveName" style="font-size:11px">Juma wa Igunga</b><br><span style="color:#475569;font-size:11px" id="liveText">kanunua Kiatu Saizi 41</span></div>
   <span style="color:#94a3b8;font-size:18px">✕</span>
 </div>
 
@@ -146,8 +146,8 @@
     <p style="background:#e2e8f0;color:#000;padding:8px;border-radius:10px">Karibu FOX TZ! 👋 Mimi ni Robot wa Igunga. Uliza kuhusu bidhaa, delivery, au wasiliana na muuzaji.</p>
   </div>
   <div style="display:flex;border-top:1px solid #eee;background:#fff">
-    <input id="robotInput" placeholder="Andika hapa..." style="flex:1;border:0;padding:10px;outline:none;color:#000;background:#fff;font-size:12px;min-width:0">
-    <button onclick="sendRobot()" style="border:0;background:#ff7a00;color:#fff;padding:0 14px;font-size:12px;cursor:pointer;flex-shrink:0">➤</button>
+    <input id="robotInput" placeholder="Andika hapa..." style="flex:1;border:0;padding:10px;outline:none;color:#000;background:#fff;font-size:11px;min-width:0">
+    <button onclick="sendRobot()" style="border:0;background:#ff7a00;color:#fff;padding:0 14px;font-size:11px;cursor:pointer;flex-shrink:0">➤</button>
   </div>
 </div>
 
