@@ -34,6 +34,9 @@
 .thumb{width:56px;height:56px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid #eee}
 .thumb.on{border:2px solid #ff7a00}
 .arrow{position:absolute;top:45%;background:rgba(255,255,255,.9);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px;color:#000}
+
+.size-btn{padding:10px 14px;border:1px solid #ddd;border-radius:10px;background:#fff;cursor:pointer;font-weight:700;color:#000}
+.size-btn.on{background:#ff7a00;color:#fff;border:2px solid #ff7a00}
 </style>
 
 <div class="fx-top">
@@ -60,12 +63,12 @@
   {% for b in bidhaa %}
     <div class="fx-p">
       <img src="{{ picha_url(b['picha']) }}"
-           onclick="openPop({{ b['id'] }}, '{{ b['jina']|e }}', 'TSh {{ "%.0f"|format(b['bei']) }}', '{{ picha_url(b['picha']) }}', '{{ b['picha_nyingine'] or '' }}', '{{ b['muuzaji_simu'] or '' }}')"
+           onclick="openPop({{ b['id'] }}, '{{ b['jina']|e }}', 'TSh {{ "%.0f"|format(b['bei']) }}', '{{ picha_url(b['picha']) }}', '{{ b['picha_nyingine'] or '' }}', '{{ b['muuzaji_simu'] or '' }}', '{{ b['saizi'] or '' }}')"
            onerror="this.src='https://via.placeholder.com/400x300?text=Hakuna+Picha'">
       <div class="fx-p-body">
         <h4>{{ b['jina'] }}</h4>
         <div class="fx-price">TSh {{ "%.0f"|format(b['bei']) }}</div>
-        <button class="fx-add" onclick="openPop({{ b['id'] }}, '{{ b['jina']|e }}', 'TSh {{ "%.0f"|format(b['bei']) }}', '{{ picha_url(b['picha']) }}', '{{ b['picha_nyingine'] or '' }}', '{{ b['muuzaji_simu'] or '' }}')">Agiza Sasa</button>
+        <button class="fx-add" onclick="openPop({{ b['id'] }}, '{{ b['jina']|e }}', 'TSh {{ "%.0f"|format(b['bei']) }}', '{{ picha_url(b['picha']) }}', '{{ b['picha_nyingine'] or '' }}', '{{ b['muuzaji_simu'] or '' }}', '{{ b['saizi'] or '' }}')">Agiza Sasa</button>
       </div>
     </div>
   {% else %}
@@ -89,7 +92,13 @@
       <p style="color:#64748b;font-size:13px">⭐ 4.8 | Igunga Mjini</p>
       <div class="price" id="popPrice"></div>
       <p style="font-size:14px;line-height:1.6;color:#334155">Bidhaa bora, bei nafuu. Inapatikana Igunga Mjini. Delivery bure kwa oda zaidi ya 50,000.</p>
-      <div class="qty">
+      
+<div style="margin-top:14px;border-top:1px solid #eee;padding-top:12px">
+  <b style="font-size:14px">Saizi: <span id="sizeLabel" style="color:#ff7a00">Chagua</span></b>
+  <div id="sizeBox" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>
+  <p id="sizeMsg" style="font-size:12px;color:#ef4444;display:none;margin-top:6px">⚠️ Tafadhali chagua saizi kwanza</p>
+</div>
+<div class="qty">
         <span>Idadi:</span>
         <button type="button" onclick="qty(-1)">-</button>
         <b id="qtyNum">1</b>
@@ -110,7 +119,7 @@
 <script>
 let curQty=1, curId=0, imgs=[], curImg=0;
 
-function openPop(id, name, price, mainImg, more, simu){
+function openPop(id, name, price, mainImg, more, simu, saizi){
   curId = id; curQty = 1; curImg = 0;
   imgs = [mainImg];
   if(more && more.trim().length){
@@ -122,6 +131,16 @@ function openPop(id, name, price, mainImg, more, simu){
   document.getElementById('qtyNum').innerText = 1;
   document.getElementById('kiasiInput').value = 1;
   document.getElementById('agizaForm').action = '/agiza/' + id;
+  var sb = document.getElementById('sizeBox');
+  var sz = (saizi || '').split(',').map(x=>x.trim()).filter(x=>x);
+  if(sz.length){
+    sb.innerHTML = sz.map(x=>`<button type="button" class="size-btn" onclick="pickSize(this,'${x}')">${x}</button>`).join('');
+  } else {
+    sb.innerHTML = '<span style="color:#94a3b8;font-size:12px;">Hakuna saizi</span>';
+  }
+  pickedSize = '';
+  document.getElementById('sizeLabel').innerText = 'Chagua';
+  document.getElementById('sizeMsg').style.display = 'none';
   document.getElementById('popup').classList.add('show');
 }
 
@@ -135,6 +154,14 @@ function showImg(){
 
 function swipe(d){ curImg = (curImg + d + imgs.length) % imgs.length; showImg(); }
 function closePop(){ document.getElementById('popup').classList.remove('show'); }
+
+function pickSize(btn, sz){
+  pickedSize = sz;
+  document.querySelectorAll('.size-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('sizeLabel').innerText = sz;
+  document.getElementById('sizeMsg').style.display = 'none';
+}
 function qty(x){
   curQty = Math.max(1, curQty + x);
   document.getElementById('qtyNum').innerText = curQty;
