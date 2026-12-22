@@ -169,5 +169,20 @@ function sendRobot(){
   inp.value="";
   chat.scrollTop=chat.scrollHeight;
 }
+
+let watu=[["Juma wa Igunga","kanunua Kiatu Saizi 41"],["Neema wa Igunga Mjini","kanunua Koti L Nyeusi"],["Baraka wa Nkinga","kaagiza Viatu 2"],["Zawadi wa Igunga","kauliza bei ya Koti"],["Musa wa Tabora","kanunua Kiatu 43 Nyeupe"],["Asha wa Igunga","kaagiza Koti M Kahawia"]];
+function showLive(){
+  let n=document.getElementById('liveNoti');
+  if(!n) return;
+  let r=Math.floor(Math.random()*watu.length);
+  let w=watu[r];
+  document.getElementById('liveName').innerText=w[0];
+  document.getElementById('liveText').innerText=w[1]+" - sasa hivi";
+  n.style.display='flex';
+  setTimeout(function(){ n.style.display='none'; }, 4000);
+}
+setTimeout(showLive, 3000);
+setInterval(showLive, 15000);
+
 </script>
 {% endblock %}
