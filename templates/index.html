@@ -154,7 +154,7 @@ function openPop(id, name, price, mainImg, more, simu, saizi, rangi){
 'Njano':'#facc15','Pink':'#ec4899','Zambarau':'#9333ea','Grey':'#9ca3af','Kijivu':'#9ca3af','Machungwa':'#f97316',
 'Dhahabu':'#d4af37','Fedha':'#c0c0c0','Beige':'#f5f5dc','Maroon':'#800000','Navy':'#1e3a8a','Turquoise':'#40e0d0'
 };
-    cb.innerHTML = rg.map((c,i)=>`<button type="button" class="color-btn ${i==0?'on':''}" style="background:${colorMap[c]||'#ccc'}" onclick="pickColor(this,'${c}')"></button>`).join('') + `<span id="colorLabel" style="font-size:13px;color:#000">${rg[0]}</span>`;
+    cb.innerHTML = rg.map((c,i)=>`<button type="button" class="color-btn ${i==0?'on':''}" style="background:${colorMap[c.toLowerCase()]||'#ccc'}" onclick="pickColor(this,'${c}')"></button>`).join('') + `<span id="colorLabel" style="font-size:13px;color:#000">${rg[0]}</span>`;
     pickedColor = rg[0];
   } else { cb.innerHTML = ''; pickedColor = ''; }
   document.getElementById('popup').classList.add('show');
